@@ -78,7 +78,7 @@ export default function ModalPrestamo({
           <form
             className="modal-content border-0 shadow-lg"
             onSubmit={onSubmit}
-            style={{ borderRadius: "16px", overflow: "hidden", maxHeight: "100%" }}
+            style={{ borderRadius: "16px", overflow: "hidden", maxHeight: "100%", display: "flex", flexDirection: "column" }}
           >
             {/* ── Header ── */}
             <div
@@ -98,7 +98,7 @@ export default function ModalPrestamo({
             </div>
 
             {/* ── Body ── */}
-            <div className="modal-body p-0" style={{ background: "#f8fafc", overflowY: "auto" }}>
+            <div className="modal-body p-0" style={{ background: "#f8fafc", overflowY: "auto", flex: "1 1 auto", minHeight: 0 }}>
               <div className="row g-0">
 
                 {/* Columna izquierda – formulario */}
@@ -602,9 +602,10 @@ export default function ModalPrestamo({
                   </div>
                 </div>
               </div>
-            </div>
 
-            <CamposCredito form={form} handleInput={handleInput} />
+              {/* Datos del crédito: dentro del área con desplazamiento para que en el celular no tape el formulario */}
+              <CamposCredito form={form} handleInput={handleInput} />
+            </div>
 
             {/* ── Footer ── */}
             <div className="modal-footer border-0 bg-white px-3 py-2 gap-2">

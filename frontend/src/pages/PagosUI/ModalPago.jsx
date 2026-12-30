@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../../context/AuthContext";
 import { FaMoneyCheckAlt, FaCalendarAlt, FaMoneyBillWave, FaFileInvoiceDollar, FaClock } from "react-icons/fa";
@@ -36,9 +36,18 @@ export default function ModalPago({
     !form.monto && form.monto !== 0 ? "" : montoATexto(form.monto)
   );
 
+  // Si el cajero escribe el monto, el formulario ya no lo cambia solo (al elegir el préstamo,
+  // al terminar de cargarse o al llegar la mora): se respeta lo que escribió.
+  const montoEscrito = useRef(false);
+  const elegirTipo = (t) => {
+    montoEscrito.current = false; // elegir el tipo de pago sí vuelve a calcular el monto
+    setTipoPago(t);
+  };
+
   const handleMontoChange = (e) => {
     const raw = textoAMonto(e.target.value); // sin separadores de miles, con punto decimal
     if (raw !== "" && !/^\d*\.?\d*$/.test(raw)) return; // solo números
+    montoEscrito.current = raw !== "";
     setMontoDisplay(montoATexto(raw));
     handleInput({ target: { name: "monto", value: raw } });
   };
@@ -110,7 +119,7 @@ export default function ModalPago({
 
   // Auto-relleno de monto: Cuota Fija (se dispara al cambiar tipo o préstamo)
   useEffect(() => {
-    if (editPago || reporte || !prestamoSeleccionado || tipoPago !== "cuota_fija") return;
+    if (editPago || reporte || !prestamoSeleccionado || tipoPago !== "cuota_fija" || montoEscrito.current) return;
     const valor = parseFloat(((prestamoSeleccionado.cuota_mensual || 0) + moraAplicable).toFixed(2));
     const raw = String(valor);
     setMontoDisplay(montoATexto(raw));
@@ -120,7 +129,7 @@ export default function ModalPago({
 
   // Auto-relleno y recálculo: Desglose Total (se actualiza al cambiar período o fecha)
   useEffect(() => {
-    if (editPago || reporte || !prestamoSeleccionado || tipoPago !== "desglose") return;
+    if (editPago || reporte || !prestamoSeleccionado || tipoPago !== "desglose" || montoEscrito.current) return;
     const ref = fechaReferencia ? new Date(fechaReferencia + "T00:00:00") : null;
     const fechaPagoDate = form.fecha ? new Date(form.fecha + "T00:00:00") : null;
     const dias = (ref && fechaPagoDate)
@@ -268,7 +277,7 @@ export default function ModalPago({
                           type="button"
                           disabled={disabled}
                           title={desc}
-                          onClick={() => !disabled && setTipoPago(value)}
+                          onClick={() => !disabled && elegirTipo(value)}
                           style={{
                             flex: "1 1 100px",
                             padding: "6px 8px",

@@ -46,6 +46,8 @@ import {
   FaReceipt,
   FaBook,
   FaExchangeAlt,
+  FaBars,
+  FaHome,
 } from "react-icons/fa";
 import { cifra, simboloMoneda, docIdentidad } from "../../utils/pais";
 
@@ -104,7 +106,14 @@ export default function SocioPerfil() {
   const [politicasVersion, setPoliticasVersion] = useState(0); // recarga la pestaña al aceptar // recibo abierto desde la campanita o "Mis recibos"
   const [loading, setLoading]           = useState(true);
   const pendiente = user?.estado === "pendiente";
-  const [tab, setTab]                   = useState(pendiente ? "solicitar" : "resumen");
+  const [tab, setTabEstado]             = useState(pendiente ? "solicitar" : "resumen");
+  const [verMas, setVerMas]             = useState(false);
+  // Al cambiar de pestaña se vuelve arriba (en el celular la barra inferior está lejos del contenido)
+  const setTab = (t) => {
+    setTabEstado(t);
+    setVerMas(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const [identidad, setIdentidad]       = useState(null); // { frente, reverso } de las fotos del DNI
   const headersAuth = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const faltaIdentidad = identidad && (!identidad.frente || !identidad.reverso);
@@ -469,6 +478,15 @@ export default function SocioPerfil() {
         { key: "seguridad",    label: "Seguridad",           icon: <FaShieldAlt /> },
       ];
 
+  // Barra inferior del celular: las pestañas más usadas del socio; el resto va en "Más"
+  const CORTOS = { resumen: "Inicio", prestamos: "Préstamos", app_pagar: "Pagar", pagar: "Reportar", recibos: "Recibos",
+    solicitar: "Solicitar", aportaciones: "Aportes", identidad: "Identidad", politicas: "Políticas", seguridad: "Seguridad" };
+  const ORDEN_BARRA = ["resumen", "prestamos", conApp ? "app_pagar" : "pagar", "recibos", "solicitar", "identidad", "politicas", "seguridad"];
+  const enBarra = tabs.length <= 5
+    ? tabs
+    : ORDEN_BARRA.map((k) => tabs.find((t) => t.key === k)).filter(Boolean).slice(0, 4);
+  const enMas = tabs.filter((t) => !enBarra.includes(t));
+
   return (
     <>
       {/* CSS personalizado */}
@@ -510,6 +528,20 @@ export default function SocioPerfil() {
           .sp-hero-valor { font-size: 1.05rem; white-space: nowrap; }
           .sp-pr-saldo { font-size: 1.4rem; }
         }
+        @media (max-width: 767.98px) {
+          .sp-con-barra { padding-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+        }
+        .sp-mas-fondo { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 1085; animation: fadeInOverlay .15s ease; }
+        .sp-mas-hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1086; background: #fff;
+          border-radius: 1.2rem 1.2rem 0 0; padding: .5rem .75rem calc(78px + env(safe-area-inset-bottom));
+          box-shadow: 0 -10px 30px rgba(0,0,0,.2); animation: spSubir .2s ease; }
+        @keyframes spSubir { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .sp-mas-asa { width: 42px; height: 4px; border-radius: 2px; background: #cbd5e1; margin: .2rem auto .6rem; }
+        .sp-mas-item { display: flex; align-items: center; gap: .8rem; width: 100%; background: none; border: 0;
+          padding: .8rem .6rem; border-radius: .7rem; font-weight: 600; color: ${AZUL}; text-align: left; font-size: .98rem; }
+        .sp-mas-item.activo { background: #f0f7e6; }
+        .sp-mas-item:active { background: #f1f5f9; }
+        .sp-mas-icono { width: 34px; height: 34px; border-radius: .6rem; background: #f1f5f9; display: flex; align-items: center; justify-content: center; }
         .sp-pr-etq { font-size: .78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
         .sp-pr-saldo { font-size: 1.55rem; font-weight: 800; color: ${AZUL}; line-height: 1.15; display: flex; align-items: center; }
         .sp-pr-datos { display: flex; border: 1px solid #e8edf3; border-radius: .75rem; background: #f8fafc; }
@@ -550,7 +582,7 @@ export default function SocioPerfil() {
       `}</style>
 
       <div style={{ background: GRIS_FONDO, minHeight: "100vh", fontFamily: "'Inter', 'Segoe UI', sans-serif" }}>
-        <div className="container py-4" style={{ maxWidth: 1080 }}>
+        <div className="container py-3 py-md-4 sp-con-barra" style={{ maxWidth: 1080 }}>
 
           {/* ===== HERO ===== */}
           <div className="sp-hero rounded-4 shadow-lg mb-3 mb-md-4 p-3 p-md-5 text-white">
@@ -644,8 +676,10 @@ export default function SocioPerfil() {
             </div>
           </div>
 
-          {/* ===== TABS ===== */}
-          <TabsCarrusel tabs={tabs} activo={tab} onCambiar={setTab} />
+          {/* ===== TABS ===== (en el celular se usa la barra inferior) */}
+          <div className="d-none d-md-block">
+            <TabsCarrusel tabs={tabs} activo={tab} onCambiar={setTab} />
+          </div>
 
           {/* ===== MENSAJES ===== */}
           {msg && (
@@ -1176,6 +1210,51 @@ export default function SocioPerfil() {
                 window.location.reload();
               }}
             />
+          )}
+
+          {/* Barra inferior (celular) */}
+          <nav className="barra-inferior d-md-none" aria-label="Secciones">
+            {enBarra.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className={"barra-inferior-item" + (tab === t.key && !verMas ? " activo" : "")}
+                onClick={() => setTab(t.key)}
+              >
+                <span className="barra-inferior-icono">{t.key === "resumen" ? <FaHome /> : t.icon}</span>
+                <span>{CORTOS[t.key] || t.label}</span>
+              </button>
+            ))}
+            {enMas.length > 0 && (
+              <button
+                type="button"
+                className={"barra-inferior-item" + (verMas || enMas.some((t) => t.key === tab) ? " activo" : "")}
+                onClick={() => setVerMas((v) => !v)}
+              >
+                <span className="barra-inferior-icono"><FaBars /></span>
+                <span>Más</span>
+              </button>
+            )}
+          </nav>
+
+          {/* Hoja "Más": el resto de las secciones del socio */}
+          {verMas && (
+            <>
+              <div className="sp-mas-fondo d-md-none" onClick={() => setVerMas(false)} />
+              <div className="sp-mas-hoja d-md-none" role="dialog" aria-label="Más secciones">
+                <div className="sp-mas-asa" />
+                {enMas.map((t) => (
+                  <button key={t.key} type="button" className={"sp-mas-item" + (tab === t.key ? " activo" : "")} onClick={() => setTab(t.key)}>
+                    <span className="sp-mas-icono">{t.icon}</span>
+                    {t.label}
+                  </button>
+                ))}
+                <button type="button" className="sp-mas-item text-danger" onClick={logout}>
+                  <span className="sp-mas-icono"><FaSignOutAlt /></span>
+                  Cerrar sesión
+                </button>
+              </div>
+            </>
           )}
 
           {/* Footer */}

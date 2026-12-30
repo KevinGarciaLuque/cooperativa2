@@ -60,7 +60,8 @@ const fmtTasa = (t) => {
   return isNaN(n) ? "—" : `${parseFloat(n.toFixed(2))}% mensual`;
 };
 
-const fecha = (v) => (v ? String(v).substring(0, 10) : "-");
+// "25/11/2026"
+const fechaCorta = (v) => (v ? String(v).substring(0, 10).split("-").reverse().join("/") : "-");
 
 const fmt = (n) => cifra(parseFloat(n || 0));
 
@@ -165,6 +166,75 @@ export default function SocioPerfil() {
         </div>
         <span className="badge rounded-pill" style={{ background: e.fondo, color: e.color, fontWeight: 600 }}>{e.texto}</span>
       </div>
+    );
+  };
+
+  // Tarjeta compacta del préstamo: primero lo que el socio quiere saber (cuánto debe y
+  // cuándo paga), después los datos del crédito en una sola línea.
+  const CabeceraPrestamo = ({ p, numero }) => {
+    const monto = parseFloat(p.monto || 0);
+    const saldo = parseFloat(p.saldo_restante || 0);
+    const estado = (p.estado || "").toLowerCase();
+    const liquidado = estado === "pagado" || (saldo <= 0.01 && !["aprobado", "pendiente"].includes(estado));
+    const sinEntregar = ["aprobado", "pendiente"].includes(estado);
+    const progreso = liquidado ? 100 : monto > 0 ? Math.min(100, Math.max(0, ((monto - saldo) / monto) * 100)) : 0;
+    const cuota = parseFloat(p.cuota_minima ?? p.cuota_mensual ?? 0);
+    const datos = [
+      ["Cuota", `${simboloMoneda()} ${fmt(cuota)}`],
+      ["Tasa", fmtTasa(p.tasa_mensual).replace(" mensual", "/mes")],
+      ["Plazo", p.plazo_meses ? `${p.plazo_meses} meses` : "—"],
+    ];
+    return (
+      <>
+        <div className="d-flex justify-content-between align-items-start gap-2">
+          <div style={{ minWidth: 0 }}>
+            <div className="sp-pr-etq">
+              Préstamo {numero ? `#${numero}` : ""}{p.producto_nombre ? ` · ${p.producto_nombre}` : ""}
+            </div>
+            {liquidado ? (
+              <div className="sp-pr-saldo" style={{ color: "#065f46" }}>
+                <FaCheckCircle className="me-1" size={18} /> Liquidado
+              </div>
+            ) : (
+              <div className="sp-pr-saldo">{simboloMoneda()} {fmt(sinEntregar ? monto : saldo)}</div>
+            )}
+            <div className="small text-muted">
+              {sinEntregar
+                ? `Aprobado el ${fechaCorta(p.fecha_aprobacion)} · pendiente de entrega`
+                : liquidado
+                ? `Préstamo de ${simboloMoneda()} ${fmt(monto)} pagado en su totalidad`
+                : `Saldo pendiente · de ${simboloMoneda()} ${fmt(monto)} otorgados el ${fechaCorta(p.fecha_otorgado)}`}
+            </div>
+          </div>
+          {estadoBadge(p.estado)}
+        </div>
+
+        {!sinEntregar && (
+          <div className="d-flex align-items-center gap-2 mt-2">
+            <div className="sp-progress-bar flex-grow-1" style={{ height: 6 }}>
+              <div
+                className="sp-progress-fill"
+                style={{ width: `${progreso}%`, background: liquidado ? "linear-gradient(90deg, #059669, #065f46)" : undefined }}
+              />
+            </div>
+            <span className="small fw-semibold text-muted" style={{ minWidth: 70, textAlign: "right" }}>
+              {progreso.toFixed(0)}% pagado
+            </span>
+          </div>
+        )}
+
+        <div className="sp-pr-datos mt-2">
+          {datos.map(([k, v]) => (
+            <div key={k}>
+              <span>{k}</span>
+              <strong>{v}</strong>
+            </div>
+          ))}
+        </div>
+
+        {!liquidado && <ProximaCuota info={proximas[p.id_prestamo]} />}
+        <AvisoMora mora={moras[p.id_prestamo]} />
+      </>
     );
   };
 
@@ -430,6 +500,31 @@ export default function SocioPerfil() {
         .sp-table tbody td { vertical-align: middle; padding: .7rem 1rem; font-size: .9rem; border-color: #e8edf3; }
         .sp-empty { text-align:center; padding: 2.5rem 1rem; color:#9ca3af; }
         .sp-empty svg { font-size:2.8rem; margin-bottom:.6rem; opacity:.4; }
+        .sp-hero-nombre { font-size: 1.6rem; }
+        .sp-hero-stat { padding: 1rem 1.2rem; }
+        .sp-hero-valor { font-size: 1.25rem; }
+        @media (max-width: 575.98px) {
+          .sp-hero-foto { width: 56px !important; height: 56px !important; font-size: 1.6rem !important; }
+          .sp-hero-nombre { font-size: 1.15rem; }
+          .sp-hero-stat { padding: .55rem .75rem; }
+          .sp-hero-valor { font-size: 1.05rem; white-space: nowrap; }
+          .sp-pr-saldo { font-size: 1.4rem; }
+        }
+        .sp-pr-etq { font-size: .78rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+        .sp-pr-saldo { font-size: 1.55rem; font-weight: 800; color: ${AZUL}; line-height: 1.15; display: flex; align-items: center; }
+        .sp-pr-datos { display: flex; border: 1px solid #e8edf3; border-radius: .75rem; background: #f8fafc; }
+        .sp-pr-datos > div { flex: 1 1 0; min-width: 0; padding: .45rem .5rem; text-align: center; }
+        .sp-pr-datos > div + div { border-left: 1px solid #e8edf3; }
+        .sp-pr-datos span { display: block; font-size: .7rem; color: #64748b; }
+        .sp-pr-datos strong { display: block; font-size: .88rem; color: ${AZUL}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-pr-acciones { display: flex; border-top: 1px solid #eef2f6; }
+        .sp-pr-acciones > button { flex: 1 1 0; min-width: 0; background: none; border: 0; padding: .7rem .4rem; font-size: .82rem;
+          font-weight: 600; color: ${AZUL}; display: flex; align-items: center; justify-content: center; gap: .35rem; }
+        .sp-pr-acciones > button + button { border-left: 1px solid #eef2f6; }
+        .sp-pr-acciones > button.activo { background: #f0f7e6; color: #3f5f00; }
+        .sp-pr-acciones > button:active { background: #f1f5f9; }
+        .sp-pago-fila { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .55rem 0; border-bottom: 1px dashed #e2e8f0; }
+        .sp-pago-fila:last-child { border-bottom: 0; }
         .sp-progress-bar { height: 7px; border-radius: 4px; background: #e5e7eb; overflow: hidden; }
         .sp-progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, ${VERDE}, #7db200); transition: width .6s; }
         .sp-collapsible { overflow: hidden; max-height: 0; opacity: 0; transform: translateY(-6px); transition: max-height .35s ease, opacity .3s ease, transform .3s ease; }
@@ -458,11 +553,11 @@ export default function SocioPerfil() {
         <div className="container py-4" style={{ maxWidth: 1080 }}>
 
           {/* ===== HERO ===== */}
-          <div className="sp-hero rounded-4 shadow-lg mb-4 p-4 p-md-5 text-white">
+          <div className="sp-hero rounded-4 shadow-lg mb-3 mb-md-4 p-3 p-md-5 text-white">
             <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-              <div className="d-flex align-items-center gap-4">
+              <div className="d-flex align-items-center gap-3 gap-md-4" style={{ minWidth: 0 }}>
                 <div
-                  className="sp-foto-btn"
+                  className="sp-foto-btn sp-hero-foto"
                   onClick={() => setShowFotoModal(true)}
                   title="Ver foto"
                   style={{
@@ -486,7 +581,7 @@ export default function SocioPerfil() {
                   )}
                 </div>
                 <div>
-                  <h2 className="mb-1 fw-bold" style={{ fontSize: "1.6rem", letterSpacing: ".4px" }}>
+                  <h2 className="mb-1 fw-bold sp-hero-nombre" style={{ letterSpacing: ".4px" }}>
                     {user.nombre_completo}
                   </h2>
                   <div className="d-flex flex-wrap gap-2 align-items-center">
@@ -499,12 +594,12 @@ export default function SocioPerfil() {
                     <span className="d-flex align-items-center gap-1" style={{ fontSize: ".88rem", opacity: .85 }}>
                       <FaIdCard size={13} /> {docIdentidad().nombre}: {user.dni}
                     </span>
-                    <span style={{ opacity: .4 }}>•</span>
-                    <span className="d-flex align-items-center gap-1" style={{ fontSize: ".88rem", opacity: .85 }}>
+                    <span className="d-none d-md-inline" style={{ opacity: .4 }}>•</span>
+                    <span className="d-none d-md-flex align-items-center gap-1" style={{ fontSize: ".88rem", opacity: .85 }}>
                       <FaEnvelope size={13} /> {user.correo}
                     </span>
                   </div>
-                  <span className="badge mt-2 px-3 py-1 rounded-pill"
+                  <span className="badge mt-2 px-3 py-1 rounded-pill d-none d-md-inline-block"
                     style={{ background: VERDE, color: "#1a2a00", fontWeight: 700, fontSize: ".8rem" }}>
                     <FaUserEdit className="me-1" /> Socio Activo
                   </span>
@@ -515,16 +610,17 @@ export default function SocioPerfil() {
                 <button
                   className="btn d-flex align-items-center gap-2 fw-semibold"
                   style={{ background: "rgba(255,255,255,0.1)", border: "1.5px solid rgba(255,255,255,0.35)",
-                    color: "#fff", borderRadius: "2rem", padding: ".5rem 1.4rem", backdropFilter: "blur(4px)" }}
+                    color: "#fff", borderRadius: "2rem", padding: ".5rem 1rem", backdropFilter: "blur(4px)" }}
                   onClick={logout}
+                  title="Cerrar sesión"
                 >
-                  <FaSignOutAlt /> Cerrar sesión
+                  <FaSignOutAlt /> <span className="d-none d-sm-inline">Cerrar sesión</span>
                 </button>
               </div>
             </div>
 
             {/* Estadísticas rápidas */}
-            <div className="row g-3 mt-3">
+            <div className={`row g-2 g-md-3 mt-2 mt-md-3 ${tab !== "resumen" ? "d-none d-md-flex" : ""}`}>
               {[
                 { label: "Saldo Total",          value: `${simboloMoneda()} ${fmt(totalSaldo)}`,          icon: <FaMoneyBillWave />, color: "#a8cd3a" },
                 { label: "Total Aportaciones",   value: `${simboloMoneda()} ${fmt(totalAportaciones)}`,   icon: <FaPiggyBank />,     color: "#60a5fa" },
@@ -532,16 +628,16 @@ export default function SocioPerfil() {
                 { label: "Total Préstamos",      value: prestamos.filter((p) => p.estado !== "rechazado").length,                  icon: <FaClipboardList />, color: "#c084fc" },
               ].map((s) => (
                 <div className="col-6 col-md-3" key={s.label}>
-                  <div style={{
+                  <div className="sp-hero-stat" style={{
                     background: "rgba(255,255,255,0.1)", borderRadius: "1rem",
-                    padding: "1rem 1.2rem", backdropFilter: "blur(6px)",
+                    backdropFilter: "blur(6px)",
                     border: "1px solid rgba(255,255,255,0.15)"
                   }}>
                     <div className="d-flex align-items-center gap-2 mb-1" style={{ color: s.color, fontSize: "1.1rem" }}>
                       {s.icon}
                       <span style={{ fontSize: ".77rem", color: "rgba(255,255,255,.7)", fontWeight: 500 }}>{s.label}</span>
                     </div>
-                    <div className="fw-bold" style={{ fontSize: "1.25rem" }}>{s.value}</div>
+                    <div className="fw-bold sp-hero-valor">{s.value}</div>
                   </div>
                 </div>
               ))}
@@ -790,7 +886,7 @@ export default function SocioPerfil() {
                         <button className="btn btn-link btn-sm p-0 text-decoration-none"
                           style={{ color: VERDE, fontWeight: 600 }}
                           onClick={() => setTab("prestamos")}>
-                          Ver detalle e historial →
+                          Ver pagos y cuotas →
                         </button>
                       )}
                     </div>
@@ -801,47 +897,10 @@ export default function SocioPerfil() {
                     ) : (
                       <div className="row g-3">
                         {prestamos.map((p) => {
-                          const monto = parseFloat(p.monto || 0);
-                          const saldo = parseFloat(p.saldo_restante || 0);
-                          const liquidado = (p.estado || "").toLowerCase() === "pagado" || saldo <= 0.01;
-                          const progreso = liquidado ? 100 : monto > 0 ? Math.min(100, Math.max(0, ((monto - saldo) / monto) * 100)) : 0;
-                          const cuota = parseFloat(p.cuota_minima ?? p.cuota_mensual ?? 0);
                           return (
                             <div className="col-md-6" key={p.id_prestamo}>
-                              <div className="rounded-3 p-3 h-100" style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}>
-                                <div className="d-flex justify-content-between align-items-start mb-2">
-                                  <div>
-                                    <div className="fw-bold" style={{ color: AZUL, fontSize: "1.1rem" }}>{simboloMoneda()} {fmt(monto)}</div>
-                                    <div className="small text-muted">
-                                      {p.estado === "aprobado"
-                                        ? `Aprobado: ${fecha(p.fecha_aprobacion)}`
-                                        : `Otorgado: ${fecha(p.fecha_otorgado)}`}
-                                    </div>
-                                  </div>
-                                  {estadoBadge(p.estado)}
-                                </div>
-                                <div className="row g-2 mb-2 text-center">
-                                  <div className="col-4">
-                                    <div className="small text-muted">Tasa</div>
-                                    <div className="fw-bold" style={{ color: "#2980b9" }}>{fmtTasa(p.tasa_mensual)}</div>
-                                  </div>
-                                  <div className="col-4">
-                                    <div className="small text-muted">Cuota mensual</div>
-                                    <div className="fw-bold" style={{ color: "#065f46" }}>{simboloMoneda()} {fmt(cuota)}</div>
-                                  </div>
-                                  <div className="col-4">
-                                    <div className="small text-muted">Saldo restante</div>
-                                    <div className="fw-bold" style={{ color: liquidado ? "#065f46" : "#92400e" }}>
-                                      {liquidado ? "Liquidado" : `${simboloMoneda()} ${fmt(saldo)}`}
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="sp-progress-bar" style={{ height: 8 }}>
-                                  <div className="sp-progress-fill" style={{ width: `${progreso}%` }} />
-                                </div>
-                                <div className="small text-muted mt-1 text-end">{progreso.toFixed(0)}% pagado</div>
-                                <ProximaCuota info={proximas[p.id_prestamo]} />
-                                <AvisoMora mora={moras[p.id_prestamo]} />
+                              <div className="rounded-4 p-3 h-100" style={{ background: "#fff", border: "1px solid #e2e8f0" }}>
+                                <CabeceraPrestamo p={p} />
                               </div>
                             </div>
                           );
@@ -863,7 +922,7 @@ export default function SocioPerfil() {
                 </div>
                 <div>
                   <h5 className="mb-0 fw-bold" style={{ color: AZUL }}>Mis Préstamos</h5>
-                  <span className="text-muted small">{prestamos.length} registro(s) encontrado(s)</span>
+                  <span className="text-muted small">{prestamos.length} préstamo{prestamos.length !== 1 ? "s" : ""}</span>
                 </div>
               </div>
 
@@ -876,21 +935,12 @@ export default function SocioPerfil() {
                 </div>
               ) : prestamos.map((p, i) => {
                 const totalPagado  = parseFloat(p.total_pagado || 0);
-                const monto        = parseFloat(p.monto || 0);
                 const saldo        = parseFloat(p.saldo_restante || 0);
-                // Progreso correcto: capital amortizado, no total pagado (que incluye intereses)
-                const capitalAmortizado = Math.max(0, monto - saldo);
-                const progreso     = monto > 0 ? Math.min(100, (capitalAmortizado / monto) * 100) : 0;
-                // La cuota viene calculada del servidor; el socio no recibe tasas ni intereses
-                const cuotaCalcSocio = parseFloat(p.cuota_minima ?? p.cuota_mensual ?? 0);
                 const abierto      = pagosExpandidos[p.id_prestamo];
                 const pagos        = pagosData[p.id_prestamo] || [];
                 const loadingPagos = pagosLoading[p.id_prestamo];
 
                 const estaPagado = (p.estado || "").toLowerCase() === "pagado" || saldo <= 0.01;
-                // Forzar progreso al 100% si el préstamo está pagado,
-                // independientemente del saldo_restante que haya en BD
-                const progresoFinal = estaPagado ? 100 : progreso;
 
                 return (
                   <div key={p.id_prestamo} className="card border-0 shadow-sm rounded-4" style={{ overflow: "hidden" }}>
@@ -898,167 +948,46 @@ export default function SocioPerfil() {
                     {estaPagado && (
                       <div style={{
                         background: "linear-gradient(90deg, #065f46, #059669)",
-                        color: "#fff", padding: "8px 20px",
+                        color: "#fff", padding: "5px 16px",
                         display: "flex", alignItems: "center", gap: 8,
                         fontSize: ".88rem", fontWeight: 700, letterSpacing: ".3px",
                       }}>
                         <FaCheckCircle size={14} /> ¡Préstamo completamente liquidado!
                       </div>
                     )}
-                    {/* Cabecera del préstamo */}
-                    <div className="card-body p-4">
-                      {/* Fila superior: número + estado */}
-                      <div className="d-flex justify-content-between align-items-start mb-3">
-                        <div className="d-flex align-items-center gap-2">
-                          <div style={{
-                            background: estaPagado
-                              ? "linear-gradient(135deg, #065f46, #059669)"
-                              : "linear-gradient(135deg, #2c3e50, #3d5166)",
-                            color: "#fff", borderRadius: ".7rem",
-                            width: 38, height: 38,
-                            display: "flex", alignItems: "center", justifyContent: "center",
-                            fontWeight: 700, fontSize: ".9rem",
-                          }}>#{i + 1}</div>
-                          <div>
-                            <div className="fw-bold" style={{ color: AZUL, fontSize: "1.15rem" }}>
-                              {simboloMoneda()} {fmt(p.monto)}
-                            </div>
-                            <div className="small text-muted">
-                              {p.estado === "aprobado"
-                                ? `Aprobado: ${fecha(p.fecha_aprobacion)}`
-                                : `${p.producto_nombre ? `${p.producto_nombre} · ` : ""}Otorgado: ${fecha(p.fecha_otorgado)}`}
-                            </div>
-                          </div>
-                        </div>
-                        {estadoBadge(p.estado)}
-                      </div>
+                    <div className="p-3">
+                      <CabeceraPrestamo p={p} numero={i + 1} />
+                    </div>
 
-                      {/* Grid de detalles */}
-                      <div className="row g-2 mb-3">
-                        <div className="col-6 col-md">
-                          <div className="rounded-3 p-2 text-center" style={{ background: "#f0f4f8" }}>
-                            <div className="small text-muted mb-1">Monto otorgado</div>
-                            <div className="fw-bold" style={{ color: "#2980b9", fontSize: ".95rem" }}>{simboloMoneda()} {fmt(monto)}</div>
-                          </div>
-                        </div>
-                        <div className="col-6 col-md">
-                          <div className="rounded-3 p-2 text-center" style={{ background: "#f0f4f8" }}>
-                            <div className="small text-muted mb-1">Tasa</div>
-                            <div className="fw-bold" style={{ color: "#2980b9", fontSize: ".95rem" }}>{fmtTasa(p.tasa_mensual)}</div>
-                          </div>
-                        </div>
-                        <div className="col-6 col-md">
-                          <div className="rounded-3 p-2 text-center" style={{ background: "#f0f4f8" }}>
-                            <div className="small text-muted mb-1">Plazo</div>
-                            <div className="fw-bold" style={{ color: AZUL, fontSize: ".95rem" }}>{p.plazo_meses} meses</div>
-                          </div>
-                        </div>
-                        <div className="col-6 col-md">
-                          <div className="rounded-3 p-2 text-center" style={{ background: "#f0f4f8" }}>
-                            <div className="small text-muted mb-1">Cuota mensual</div>
-                            <div className="fw-bold" style={{ color: "#065f46", fontSize: ".95rem" }}>{simboloMoneda()} {fmt(cuotaCalcSocio)}</div>
-                          </div>
-                        </div>
-                        <div className="col-6 col-md">
-                          <div className="rounded-3 p-2 text-center" style={{ background: estaPagado ? "#d1fae5" : "#f0f4f8" }}>
-                            <div className="small text-muted mb-1">Saldo restante</div>
-                            {estaPagado ? (
-                              <div className="fw-bold d-flex align-items-center justify-content-center gap-1"
-                                style={{ color: "#065f46", fontSize: ".95rem" }}>
-                                <FaCheckCircle size={13} /> Liquidado
-                              </div>
-                            ) : (
-                              <div className="fw-bold" style={{ color: "#92400e", fontSize: ".95rem" }}>{simboloMoneda()} {fmt(saldo)}</div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Barra de progreso */}
-                      <div className="mb-3">
-                        <div className="d-flex justify-content-between small text-muted mb-1">
-                          <span>Amortizado: <strong style={{ color: "#065f46" }}>{simboloMoneda()} {fmt(capitalAmortizado)}</strong></span>
-                          <span><strong style={{ color: estaPagado ? "#065f46" : "inherit" }}>{progresoFinal.toFixed(1)}%</strong></span>
-                        </div>
-                        <div className="sp-progress-bar" style={{ height: 10 }}>
-                          <div className="sp-progress-fill" style={{ width: `${progresoFinal}%`, background: estaPagado ? "linear-gradient(90deg, #059669, #065f46)" : undefined }} />
-                        </div>
-                        <div className="d-flex justify-content-between small text-muted mt-1">
-                          <span>Total pagado: <strong>{simboloMoneda()} {fmt(totalPagado)}</strong></span>
-                          {estaPagado
-                            ? <span className="fw-semibold" style={{ color: "#065f46" }}><FaCheckCircle className="me-1" size={11} />Pagado en su totalidad</span>
-                            : <span>Principal: {simboloMoneda()} {fmt(monto)}</span>
-                          }
-                        </div>
-                      </div>
-
-                      <ProximaCuota info={proximas[p.id_prestamo]} />
-                      <AvisoMora mora={moras[p.id_prestamo]} />
-                      <div className="mb-2" />
-
-                      {/* Botón historial */}
-                      <button
-                        className="btn btn-sm fw-semibold d-flex align-items-center gap-2"
-                        style={{
-                          background: abierto ? AZUL : "#f0f4f8",
-                          color: abierto ? "#fff" : AZUL,
-                          border: `1.5px solid ${abierto ? AZUL : "#e2e8f0"}`,
-                          borderRadius: ".6rem", padding: "6px 16px",
-                          transition: "all .2s",
-                        }}
-                        onClick={() => togglePagos(p.id_prestamo)}
-                      >
-                        <FaHistory size={13} />
-                        Historial de Pagos
-                        {abierto ? <FaChevronUp size={11} /> : <FaChevronDown size={11} />}
+                    {/* Acciones del préstamo, en una sola fila */}
+                    <div className="sp-pr-acciones">
+                      <button className={abierto ? "activo" : ""} onClick={() => togglePagos(p.id_prestamo)}>
+                        <FaHistory size={13} /> Pagos
                         {p.total_pagos > 0 && (
-                          <span className="badge rounded-pill" style={{ background: VERDE, color: "#1a2a00", fontSize: ".7rem" }}>
-                            {p.total_pagos}
-                          </span>
+                          <span className="badge rounded-pill" style={{ background: VERDE, color: "#1a2a00", fontSize: ".66rem" }}>{p.total_pagos}</span>
                         )}
+                        {abierto ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
                       </button>
                       {["activo", "mora"].includes((p.estado || "").toLowerCase()) && (
                         <button
-                          className="btn btn-sm fw-semibold ms-2 d-inline-flex align-items-center gap-2"
-                          style={{
-                            background: planesAbiertos[p.id_prestamo] ? AZUL : "#f0f4f8",
-                            color: planesAbiertos[p.id_prestamo] ? "#fff" : AZUL,
-                            border: `1.5px solid ${planesAbiertos[p.id_prestamo] ? AZUL : "#e2e8f0"}`,
-                            borderRadius: ".6rem",
-                            padding: "6px 16px",
-                          }}
+                          className={planesAbiertos[p.id_prestamo] ? "activo" : ""}
                           onClick={() => setPlanesAbiertos((a) => ({ ...a, [p.id_prestamo]: !a[p.id_prestamo] }))}
                         >
-                          <FaCalendarAlt size={12} />
-                          Mis cuotas y vencimientos
-                          {planesAbiertos[p.id_prestamo] ? <FaChevronUp size={11} /> : <FaChevronDown size={11} />}
+                          <FaCalendarAlt size={12} /> Cuotas
+                          {planesAbiertos[p.id_prestamo] ? <FaChevronUp size={10} /> : <FaChevronDown size={10} />}
                         </button>
                       )}
                       {entregas[p.id_prestamo] && (
                         <button
-                          className="btn btn-sm fw-semibold ms-2"
-                          style={{
-                            background: entregas[p.id_prestamo].firmado ? "#ecfdf5" : "#fef3c7",
-                            color: entregas[p.id_prestamo].firmado ? "#065f46" : "#92400e",
-                            border: `1.5px solid ${entregas[p.id_prestamo].firmado ? "#a7f3d0" : "#fde68a"}`,
-                            borderRadius: ".6rem",
-                            padding: "6px 16px",
-                          }}
+                          style={{ color: entregas[p.id_prestamo].firmado ? "#065f46" : "#92400e" }}
                           onClick={() => setReciboEntrega(entregas[p.id_prestamo].id_recibo)}
                         >
-                          {entregas[p.id_prestamo].firmado
-                            ? "Comprobante de entrega firmado ✓"
-                            : "Comprobante de entrega: firmar"}
+                          {entregas[p.id_prestamo].firmado ? "Entrega firmada ✓" : "Firmar entrega"}
                         </button>
                       )}
                       {estaPagado && (
-                        <button
-                          className="btn btn-sm fw-semibold ms-2"
-                          style={{ background: "#059669", color: "#fff", borderRadius: ".6rem", padding: "6px 16px" }}
-                          onClick={() => setFiniquitoDe(p.id_prestamo)}
-                        >
-                          <FaCheckCircle className="me-1" size={12} />
-                          Constancia de finiquito
+                        <button style={{ color: "#065f46" }} onClick={() => setFiniquitoDe(p.id_prestamo)}>
+                          <FaCheckCircle size={12} /> Finiquito
                         </button>
                       )}
                     </div>
@@ -1082,54 +1011,27 @@ export default function SocioPerfil() {
                             <p className="small mt-2 mb-0">Aún no se han registrado pagos para este préstamo.</p>
                           </div>
                         ) : (
-                          <div className="p-3">
-                            <div className="small fw-semibold mb-2" style={{ color: "#64748b" }}>
-                              <FaHistory className="me-1" /> {pagos.length} pago{pagos.length !== 1 ? "s" : ""} registrado{pagos.length !== 1 ? "s" : ""}
-                            </div>
-                            {/* Timeline de pagos */}
-                            <div style={{ position: "relative" }}>
-                              {/* Línea vertical */}
-                              <div style={{
-                                position: "absolute", left: 15, top: 8, bottom: 8,
-                                width: 2, background: "#e2e8f0", zIndex: 0,
-                              }} />
-                              {pagos.map((pago, idx) => (
-                                <div key={pago.id_pago} className="d-flex gap-3 mb-2" style={{ position: "relative", zIndex: 1 }}>
-                                  {/* Punto del timeline */}
-                                  <div style={{
-                                    width: 32, height: 32, borderRadius: "50%",
-                                    background: "linear-gradient(135deg, #27ae60, #1e8449)",
-                                    display: "flex", alignItems: "center", justifyContent: "center",
-                                    color: "#fff", fontWeight: 700, fontSize: ".75rem",
-                                    flexShrink: 0, boxShadow: "0 2px 6px #27ae6040",
-                                  }}>{idx + 1}</div>
-                                  {/* Info del pago */}
-                                  <div className="flex-grow-1 rounded-3 p-2 px-3" style={{ background: "#fff", border: "1px solid #e8edf3" }}>
-                                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-1">
-                                      <div>
-                                        <div className="fw-semibold" style={{ color: AZUL, fontSize: ".9rem" }}>
-                                          {simboloMoneda()} {fmt(pago.monto_pagado)}
-                                        </div>
-                                        <div className="small text-muted">
-                                          {pago.fecha_pago ? pago.fecha_pago.substring(0, 10) : "-"}
-                                          {pago.metodo_pago && <span className="ms-2 badge bg-light text-dark">{pago.metodo_pago}</span>}
-                                        </div>
-                                      </div>
-                                      <div className="text-end">
-                                        <div className="small" style={{ color: "#6b7280" }}>
-                                          Saldo: <strong>{simboloMoneda()} {fmt(pago.saldo_restante)}</strong>
-                                        </div>
-                                      </div>
-                                    </div>
+                          <div className="px-3 py-2">
+                            {pagos.map((pago) => (
+                              <div key={pago.id_pago} className="sp-pago-fila">
+                                <div>
+                                  <div className="fw-semibold" style={{ color: AZUL, fontSize: ".92rem" }}>
+                                    {simboloMoneda()} {fmt(pago.monto_pagado)}
+                                  </div>
+                                  <div className="small text-muted">
+                                    {pago.fecha_pago ? pago.fecha_pago.substring(0, 10).split("-").reverse().join("/") : "-"}
+                                    {pago.metodo_pago && <> · {pago.metodo_pago}</>}
                                   </div>
                                 </div>
-                              ))}
-                            </div>
-                            {/* Resumen total */}
-                            <div className="rounded-3 p-2 px-3 mt-2 d-flex justify-content-between align-items-center"
-                              style={{ background: "linear-gradient(90deg,#e8f5e9,#f0faf4)", border: "1px solid #a5d6a7" }}>
-                              <span className="small fw-semibold" style={{ color: "#2e7d32" }}>Total pagado</span>
-                              <span className="fw-bold" style={{ color: "#2e7d32" }}>{simboloMoneda()} {fmt(totalPagado)}</span>
+                                <div className="text-end small text-muted">
+                                  Quedó en
+                                  <div className="fw-semibold" style={{ color: "#92400e" }}>{simboloMoneda()} {fmt(pago.saldo_restante)}</div>
+                                </div>
+                              </div>
+                            ))}
+                            <div className="d-flex justify-content-between pt-2 mt-1 small" style={{ borderTop: "1px solid #e2e8f0" }}>
+                              <span className="text-muted">Total pagado ({pagos.length} pago{pagos.length !== 1 ? "s" : ""})</span>
+                              <strong style={{ color: "#065f46" }}>{simboloMoneda()} {fmt(totalPagado)}</strong>
                             </div>
                           </div>
                         )}

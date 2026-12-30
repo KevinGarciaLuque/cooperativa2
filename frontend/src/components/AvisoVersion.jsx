@@ -67,7 +67,8 @@ export default function AvisoVersion() {
         position: "fixed",
         left: 0,
         right: 0,
-        bottom: "calc(16px + env(safe-area-inset-bottom))",
+        // Arriba, debajo de la barra superior: abajo tapaba la barra de accesos y los botones
+        top: "calc(70px + env(safe-area-inset-top))",
         margin: "0 auto",
         width: "min(520px, calc(100% - 32px))",
         zIndex: 9000,

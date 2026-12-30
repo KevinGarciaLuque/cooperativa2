@@ -165,7 +165,12 @@ export default function ModalPago({
 
   // ── Cálculo de interés proporcional por días ─────────────────────────
   const esIndefinido = parseInt(prestamoSeleccionado?.plazo_meses) === 0;
-  const saldoActualPrestamo = parseFloat(prestamoSeleccionado?.saldo_restante || 0);
+  // Al editar un pago, el desglose parte del saldo que había ANTES de ese pago (el saldo actual
+  // ya lo descontó); así coincide con lo que recalcula el servidor al guardar.
+  const saldoActualPrestamo =
+    editPago && editPago.saldo_restante != null && editPago.monto_capital != null
+      ? parseFloat(editPago.saldo_restante) + parseFloat(editPago.monto_capital)
+      : parseFloat(prestamoSeleccionado?.saldo_restante || 0);
 
   // Tasa mensual (la BD guarda tasa anual / 12)
   const tasaMensual = prestamoSeleccionado
@@ -728,7 +733,7 @@ export default function ModalPago({
                     {/* ── Saldo actual ── */}
                     <div className="d-flex justify-content-between align-items-center small px-2 py-1"
                       style={{ background: "white", borderRadius: 7, border: "1px solid #e2e8f0" }}>
-                      <span style={{ color: "#7f8c8d" }}>Saldo actual:</span>
+                      <span style={{ color: "#7f8c8d" }}>{editPago ? "Saldo antes de este pago:" : "Saldo actual:"}</span>
                       <strong style={{ color: "#e74c3c" }}>{simboloMoneda()} {fmt(saldoActualPrestamo)}</strong>
                     </div>
 

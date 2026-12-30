@@ -106,7 +106,7 @@ function Empresas({ headers, empresas, recargar, mostrarAlerta, error }) {
           <div className="text-center text-muted py-4">Aún no hay empresas con convenio.</div>
         ) : (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table tabla-movil align-middle mb-0">
               <thead>
                 <tr className="small text-muted"><th>Empresa</th><th>Contacto</th><th className="text-end">Préstamos</th><th className="text-end">Saldo</th><th /></tr>
               </thead>
@@ -235,7 +235,7 @@ function PrestamosEmpresa({ empresa, headers, volver, mostrarAlerta, error }) {
           <div className="text-muted small">Todavía no hay préstamos de esta empresa.</div>
         ) : (
           <div className="table-responsive">
-            <table className="table table-sm align-middle mb-0">
+            <table className="table tabla-movil table-sm align-middle mb-0">
               <thead><tr className="small text-muted"><th>Socio</th><th>Préstamo</th><th className="text-end">Saldo</th><th className="text-end">Descuento al mes</th><th /></tr></thead>
               <tbody>
                 {lista.map((p) => (
@@ -312,7 +312,7 @@ function Planillas({ headers, token, empresas, lotes, recargar, mostrarAlerta, e
             <div className="text-center text-muted py-3">No hay planillas todavía.</div>
           ) : (
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table tabla-movil align-middle mb-0">
                 <thead><tr className="small text-muted"><th>Mes</th><th>Empresa</th><th className="text-end">Préstamos</th><th className="text-end">A descontar</th><th className="text-end">Recibido</th><th>Estado</th><th /></tr></thead>
                 <tbody>
                   {lotes.map((l) => (

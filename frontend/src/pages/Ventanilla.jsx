@@ -329,6 +329,14 @@ export default function Ventanilla() {
           text-align: left; width: 100%; height: 100%; transition: all .18s; }
         .vt-action:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 18px #0000001a; border-color: ${ACCENT}; }
         .vt-action:disabled { opacity: .5; cursor: not-allowed; }
+        .vt-action-icono { width: 46px; height: 46px; font-size: 20px; }
+        /* Celular: mosaico de dos columnas, compacto, para que las acciones quepan sin bajar */
+        @media (max-width: 575.98px) {
+          .vt-action { padding: .75rem; border-radius: .9rem; }
+          .vt-action-icono { width: 38px; height: 38px; font-size: 17px; }
+          .vt-action-titulo { font-size: .92rem; line-height: 1.2; }
+          .vt-action-desc { font-size: .74rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        }
         .vt-kpi { border-radius: .9rem; padding: .85rem 1rem; background: #f6f8fb; }
       `}</style>
 
@@ -357,7 +365,7 @@ export default function Ventanilla() {
           />
           {socio && (
             <button className="btn btn-outline-secondary" onClick={limpiar} title="Atender a otro socio">
-              <FaTimes /> Limpiar
+              <FaTimes /> <span className="d-none d-sm-inline">Limpiar</span>
             </button>
           )}
         </div>
@@ -453,7 +461,39 @@ export default function Ventanilla() {
               descripcion={busqueda ? "Prueba con otro nombre o número de identidad." : "Todavía no hay socios con este filtro."}
             />
           ) : (
-            <div className="table-responsive" style={{ opacity: cargandoLista ? 0.5 : 1, transition: "opacity .15s" }}>
+            <>
+            {/* Celular: tarjetas (la tabla obligaba a deslizar de lado) */}
+            <div className="d-md-none" style={{ opacity: cargandoLista ? 0.5 : 1, transition: "opacity .15s" }}>
+              {lista.map((u) => {
+                const enMora = parseInt(u.prestamos_en_mora) > 0;
+                const estado = (u.estado || "").toLowerCase();
+                const [txt, fondo, color] = enMora
+                  ? ["En mora", "#fee2e2", "#991b1b"]
+                  : estado === "pendiente"
+                  ? ["Pendiente", "#fef3c7", "#92400e"]
+                  : estado === "activo"
+                  ? [parseInt(u.prestamos_vigentes) > 0 ? "Al día" : "Activo", "#d1fae5", "#065f46"]
+                  : [u.estado, "#e5e7eb", "#374151"];
+                return (
+                  <button key={u.id_usuario} type="button" className="vt-result w-100 text-start border-0 border-bottom bg-white d-flex align-items-center gap-3 px-3 py-3" onClick={() => cargarFicha(u)}>
+                    <FaUserCircle size={34} color="#9aa5b1" className="flex-shrink-0" />
+                    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                      <div className="fw-semibold text-truncate">{u.nombre_completo}</div>
+                      <div className="small text-muted">
+                        {u.dni || "Sin identidad"}{u.telefono ? ` · ${u.telefono}` : ""}
+                      </div>
+                      {parseFloat(u.saldo_prestamos) > 0 && (
+                        <div className="small fw-semibold" style={{ color: AZUL }}>
+                          Debe {simboloMoneda()} {fmt(u.saldo_prestamos)} · {u.prestamos_vigentes} préstamo(s)
+                        </div>
+                      )}
+                    </div>
+                    <span className="badge rounded-pill flex-shrink-0" style={{ background: fondo, color }}>{txt}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="table-responsive d-none d-md-block" style={{ opacity: cargandoLista ? 0.5 : 1, transition: "opacity .15s" }}>
               <table className="table table-hover align-middle mb-0">
                 <thead>
                   <tr className="small text-muted text-uppercase">
@@ -518,6 +558,7 @@ export default function Ventanilla() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           <Paginacion
@@ -533,7 +574,7 @@ export default function Ventanilla() {
       {socio && (
         <>
           {/* Ficha */}
-          <div className="vt-card p-4 mb-4">
+          <div className="vt-card p-3 p-sm-4 mb-4">
             <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
               <FaUserCircle size={52} color={AZUL} />
               <div className="flex-grow-1">
@@ -556,19 +597,19 @@ export default function Ventanilla() {
               </div>
             ) : (
               <div className="row g-2">
-                <div className="col-6 col-lg-3">
+                <div className="col-6 col-lg-3 kpi-col">
                   <div className="vt-kpi">
                     <div className="small text-muted">Saldo en cuentas</div>
                     <div className="fw-bold fs-5">{simboloMoneda()} {fmt(resumen.saldoCuentas)}</div>
                   </div>
                 </div>
-                <div className="col-6 col-lg-3">
+                <div className="col-6 col-lg-3 kpi-col">
                   <div className="vt-kpi">
                     <div className="small text-muted">Total aportado</div>
                     <div className="fw-bold fs-5">{simboloMoneda()} {fmt(resumen.aportado)}</div>
                   </div>
                 </div>
-                <div className="col-6 col-lg-3">
+                <div className="col-6 col-lg-3 kpi-col">
                   <div className="vt-kpi">
                     <div className="small text-muted">Saldo de préstamos</div>
                     <div className="fw-bold fs-5" style={{ color: resumen.deuda > 0 ? "#92400e" : "inherit" }}>
@@ -576,7 +617,7 @@ export default function Ventanilla() {
                     </div>
                   </div>
                 </div>
-                <div className="col-6 col-lg-3">
+                <div className="col-6 col-lg-3 kpi-col">
                   <div className="vt-kpi">
                     <div className="small text-muted">Solicitudes pendientes</div>
                     <div className="fw-bold fs-5">{resumen.pendientes.length}</div>
@@ -584,6 +625,29 @@ export default function Ventanilla() {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Acciones */}
+          <h5 className="fw-bold mb-3" style={{ color: AZUL }}>¿Qué desea hacer el socio?</h5>
+          <div className="row g-2 g-sm-3 mb-4">
+            {acciones.filter((a) => !a.accion || puede(a.accion)).map((a) => (
+              <div className="col-6 col-md-6 col-xl-4" key={a.titulo}>
+                <button className="vt-action" onClick={a.onClick} disabled={a.deshabilitado || cargandoFicha}>
+                  <div className="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-2 gap-sm-3">
+                    <div
+                      className="vt-action-icono d-flex align-items-center justify-content-center flex-shrink-0"
+                      style={{ borderRadius: ".8rem", background: `${a.color}1a`, color: a.color }}
+                    >
+                      {a.icon}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="fw-bold vt-action-titulo" style={{ color: AZUL }}>{a.titulo}</div>
+                      <div className="small text-muted vt-action-desc">{a.desc}</div>
+                    </div>
+                  </div>
+                </button>
+              </div>
+            ))}
           </div>
 
           {/* Pestañas con la información del socio */}
@@ -754,28 +818,6 @@ export default function Ventanilla() {
             </div>
           </div>
 
-          {/* Acciones */}
-          <h5 className="fw-bold mb-3" style={{ color: AZUL }}>¿Qué desea hacer el socio?</h5>
-          <div className="row g-3 mb-4">
-            {acciones.filter((a) => !a.accion || puede(a.accion)).map((a) => (
-              <div className="col-12 col-md-6 col-xl-4" key={a.titulo}>
-                <button className="vt-action" onClick={a.onClick} disabled={a.deshabilitado || cargandoFicha}>
-                  <div className="d-flex align-items-center gap-3">
-                    <div
-                      className="d-flex align-items-center justify-content-center"
-                      style={{ width: 46, height: 46, borderRadius: ".8rem", background: `${a.color}1a`, color: a.color, fontSize: 20 }}
-                    >
-                      {a.icon}
-                    </div>
-                    <div>
-                      <div className="fw-bold" style={{ color: AZUL }}>{a.titulo}</div>
-                      <div className="small text-muted">{a.desc}</div>
-                    </div>
-                  </div>
-                </button>
-              </div>
-            ))}
-          </div>
 
         </>
       )}

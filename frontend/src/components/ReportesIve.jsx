@@ -95,7 +95,7 @@ export default function ReportesIve({ modo, token, onError }) {
               <div className="text-muted small mb-3">Ningún movimiento en efectivo alcanzó el umbral en estas fechas.</div>
             ) : (
               <div className="table-responsive mb-3">
-                <table className="table table-sm small align-middle">
+                <table className="table tabla-movil table-sm small align-middle">
                   <thead><tr className="text-muted"><th>Fecha</th><th>Socio</th><th>Operación</th><th>Agencia</th><th className="text-end">Monto</th></tr></thead>
                   <tbody>
                     {d.individuales.map((m) => (
@@ -116,7 +116,7 @@ export default function ReportesIve({ modo, token, onError }) {
               <div className="text-muted small">No hay socios con varios movimientos el mismo día que sumen el umbral.</div>
             ) : (
               <div className="table-responsive">
-                <table className="table table-sm small align-middle mb-0">
+                <table className="table tabla-movil table-sm small align-middle mb-0">
                   <thead><tr className="text-muted"><th>Día</th><th>Socio</th><th>Movimientos</th><th className="text-end">Total del día</th></tr></thead>
                   <tbody>
                     {d.multiples.map((g) => (
@@ -142,7 +142,7 @@ export default function ReportesIve({ modo, token, onError }) {
             <div className="text-muted small">No hay alertas reportadas en estas fechas. Se marcan desde la pestaña Alertas con el botón de la bandera.</div>
           ) : (
             <div className="table-responsive">
-              <table className="table table-sm small align-middle mb-0">
+              <table className="table tabla-movil table-sm small align-middle mb-0">
                 <thead><tr className="text-muted"><th>Reportada</th><th>Socio</th><th>Alerta</th><th>Análisis del oficial</th><th className="text-end">Monto</th></tr></thead>
                 <tbody>
                   {d.data.map((a) => (

@@ -268,7 +268,7 @@ export default function Cuentas() {
       {/* Cards de Estadísticas */}
       <div className="row g-3 mb-4">
         {/* Total Cuentas */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -303,7 +303,7 @@ export default function Cuentas() {
         </div>
 
         {/* Aportaciones */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -338,7 +338,7 @@ export default function Cuentas() {
         </div>
 
         {/* Vivienda */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -373,7 +373,7 @@ export default function Cuentas() {
         </div>
 
         {/* Pensiones */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{

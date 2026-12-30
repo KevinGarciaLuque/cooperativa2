@@ -113,7 +113,7 @@ export default function Autorizaciones() {
             <div className="text-center text-muted py-4">{vista === "pendiente" ? "No hay operaciones esperando autorización." : "Todavía no hay solicitudes."}</div>
           ) : (
             <div className="table-responsive">
-              <table className="table align-middle mb-0">
+              <table className="table tabla-movil align-middle mb-0">
                 <thead>
                   <tr className="small text-muted"><th>#</th><th>Operación</th><th>Pidió</th><th>Motivo</th><th>Estado</th><th /></tr>
                 </thead>

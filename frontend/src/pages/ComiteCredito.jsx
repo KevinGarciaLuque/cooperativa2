@@ -105,7 +105,7 @@ export default function ComiteCredito() {
             <div className="text-muted small">No hay solicitudes pendientes por encima del límite.</div>
           ) : (
             <div className="table-responsive">
-              <table className="table table-sm align-middle">
+              <table className="table tabla-movil table-sm align-middle">
                 <thead className="table-light">
                   <tr>
                     <th>#</th>

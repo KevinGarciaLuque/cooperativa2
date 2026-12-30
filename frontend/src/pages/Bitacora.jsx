@@ -313,7 +313,7 @@ export default function Bitacora() {
       <div className="card border-0 shadow-sm" style={{ borderRadius: "15px" }}>
         <div className="card-body p-0">
           <div className="table-responsive" style={{ maxHeight: "500px", overflowY: "auto" }}>
-            <table className="table table-hover mb-0">
+            <table className="table tabla-movil table-hover mb-0">
               <thead style={{ background: "#f8f9fa" }}>
                 <tr>
                   <th style={{ color: "#2c3e50", fontWeight: "600", borderBottom: "2px solid #667eea", padding: "16px" }}>#</th>

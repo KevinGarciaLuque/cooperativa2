@@ -138,7 +138,7 @@ export default function Usuarios() {
 
       {/* Tarjetas de Estadísticas */}
       <div className="row g-3 mb-4">
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div className="card border-0 shadow-sm h-100" style={{ borderRadius: "15px", borderLeft: "4px solid #3498db" }}>
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
@@ -157,7 +157,7 @@ export default function Usuarios() {
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div className="card border-0 shadow-sm h-100" style={{ borderRadius: "15px", borderLeft: "4px solid #27ae60" }}>
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
@@ -176,7 +176,7 @@ export default function Usuarios() {
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div className="card border-0 shadow-sm h-100" style={{ borderRadius: "15px", borderLeft: "4px solid #e74c3c" }}>
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
@@ -195,7 +195,7 @@ export default function Usuarios() {
           </div>
         </div>
 
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div className="card border-0 shadow-sm h-100" style={{ borderRadius: "15px", borderLeft: "4px solid #f39c12" }}>
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">

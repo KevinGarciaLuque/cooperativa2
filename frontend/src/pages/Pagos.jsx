@@ -343,7 +343,7 @@ export default function Pagos() {
       {/* Cards de Estadísticas */}
       <div className="row g-3 mb-4">
         {/* Total Pagos */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -380,7 +380,7 @@ export default function Pagos() {
         </div>
 
         {/* Monto Total */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -415,7 +415,7 @@ export default function Pagos() {
         </div>
 
         {/* Este Mes */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -450,7 +450,7 @@ export default function Pagos() {
         </div>
 
         {/* Promedio */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{

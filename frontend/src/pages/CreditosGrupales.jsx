@@ -240,7 +240,7 @@ export default function CreditosGrupales() {
             <div className="text-center text-muted py-4">Aún no hay grupos. Crea el primero con "Nuevo grupo".</div>
           ) : (
             <div className="table-responsive">
-              <table className="table table-hover align-middle mb-0">
+              <table className="table tabla-movil table-hover align-middle mb-0">
                 <thead className="table-light">
                   <tr><th>Grupo</th><th>Presidente</th><th className="text-center">Integrantes</th><th>Promotor</th><th className="text-end">Saldo vigente</th><th></th></tr>
                 </thead>
@@ -298,7 +298,7 @@ export default function CreditosGrupales() {
               </div>
             </div>
             <div className="table-responsive mt-3">
-              <table className="table table-sm align-middle mb-0">
+              <table className="table tabla-movil table-sm align-middle mb-0">
                 <thead className="table-light"><tr><th>Integrante</th><th>Cargo</th><th>Identidad</th><th>Teléfono</th></tr></thead>
                 <tbody>
                   {grupo.integrantes.map((i) => (
@@ -318,7 +318,7 @@ export default function CreditosGrupales() {
             {!grupo.creditos.length ? (
               <div className="text-muted small">Sin créditos todavía.</div>
             ) : (
-              <table className="table table-sm table-hover align-middle mb-0">
+              <table className="table tabla-movil table-sm table-hover align-middle mb-0">
                 <thead className="table-light"><tr><th>#</th><th>Fecha</th><th className="text-end">Monto</th><th>Plazo</th><th className="text-end">Saldo</th><th>Estado</th></tr></thead>
                 <tbody>
                   {grupo.creditos.map((c) => (
@@ -373,7 +373,7 @@ export default function CreditosGrupales() {
               </div>
             </div>
             <div className="table-responsive">
-              <table className="table table-sm align-middle mb-0">
+              <table className="table tabla-movil table-sm align-middle mb-0">
                 <thead className="table-light">
                   <tr><th>Integrante</th><th>Cargo</th><th>Préstamo</th><th className="text-end">Monto</th><th className="text-end">Pagado</th><th className="text-end">Saldo</th><th>Estado</th><th></th></tr>
                 </thead>
@@ -534,7 +534,7 @@ export default function CreditosGrupales() {
           ) : (
             <>
               <div className="alert alert-success py-2">{pago.resultado.message}</div>
-              <table className="table table-sm align-middle mb-0">
+              <table className="table tabla-movil table-sm align-middle mb-0">
                 <thead className="table-light"><tr><th>Integrante</th><th className="text-end">Pagó</th><th className="text-end">Capital</th><th className="text-end">Interés</th><th className="text-end">Nuevo saldo</th><th></th></tr></thead>
                 <tbody>
                   {pago.resultado.detalles.map((d) => (

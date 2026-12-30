@@ -282,7 +282,7 @@ export default function Navbar({ user, onLogout, onMenuClick }) {
 
       <nav
         className="navbar-main fixed-top"
-        style={{ minHeight: 62, zIndex: 1100, padding: 0 }}
+        style={{ minHeight: 62, zIndex: 1100, padding: 0, paddingTop: "var(--safe-top)" }}
       >
         <div
           className="container-fluid d-flex align-items-center px-3"

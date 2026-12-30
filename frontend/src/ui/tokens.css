@@ -128,3 +128,141 @@
     font-size: 16px !important;
   }
 }
+
+/* ── Tablas en el celular ───────────────────────────────────────────────────
+   Una tabla con la clase "tabla-movil" se muestra como tarjetas en pantallas
+   angostas: cada fila es una tarjeta y cada dato lleva el título de su columna
+   (lo pone components/EtiquetasTablas.jsx). Así no hay que deslizar de lado. */
+@media (max-width: 767.98px) {
+  table.tabla-movil thead { display: none; }
+  table.tabla-movil,
+  table.tabla-movil tbody,
+  table.tabla-movil tfoot,
+  table.tabla-movil tr { display: block; width: 100%; }
+  table.tabla-movil tr {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin: 0 0 .6rem;
+    padding: .5rem .8rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  }
+  table.tabla-movil td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .75rem;
+    border: 0 !important;
+    padding: .28rem 0 !important;
+    text-align: right !important;
+    background: transparent !important;
+    min-width: 0;
+    word-break: break-word;
+  }
+  table.tabla-movil td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    font-size: .78rem;
+    color: #64748b;
+    text-align: left;
+    flex-shrink: 0;
+    max-width: 45%;
+  }
+  table.tabla-movil td[data-label=""]::before { display: none; }
+  /* La primera columna (normalmente el nombre) va como título de la tarjeta */
+  table.tabla-movil td:first-child { display: block; text-align: left !important; font-size: 1rem; padding-bottom: .4rem !important; }
+  table.tabla-movil td:first-child::before { display: none; }
+  table.tabla-movil td:empty { display: none; }
+  .table-responsive:has(> table.tabla-movil) { overflow: visible; }
+}
+
+/* ── iPhone con isla dinámica / muesca y barra de inicio ─────────────────────
+   Con la app instalada (pantalla completa) el contenido no queda debajo de la
+   barra de estado ni de la barra de inicio. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+body { padding-left: var(--safe-left); padding-right: var(--safe-right); }
+
+/* Barra superior en el celular: el selector de sucursal no empuja a la campanita */
+@media (max-width: 575.98px) {
+  .selector-sucursal { max-width: 112px !important; padding-right: 1.6rem !important; text-overflow: ellipsis; }
+}
+
+/* Tarjetas de resumen (KPI): en el celular van de dos en dos y más compactas,
+   para llegar antes al contenido de la pantalla */
+@media (max-width: 575.98px) {
+  .kpi-col .card-body { padding: .7rem .75rem; }
+  .kpi-col h3, .kpi-col h4, .kpi-col .fs-3, .kpi-col .fs-4, .kpi-col .fs-5 { font-size: 1.05rem !important; white-space: nowrap; letter-spacing: -.01em; }
+  .kpi-col p, .kpi-col .small { font-size: .72rem !important; }
+  .kpi-col .rounded-circle { display: none !important; }
+}
+
+/* ── Barra inferior del personal en el celular ─────────────────────────────── */
+.barra-inferior {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 1090;
+  display: flex;
+  background: #1a2035;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, .25);
+  padding: 4px calc(4px + var(--safe-right)) calc(4px + var(--safe-bottom)) calc(4px + var(--safe-left));
+}
+.barra-inferior-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: #8892a4;
+  font-size: .68rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.barra-inferior-icono { font-size: 1.15rem; line-height: 1; }
+.barra-inferior-item.activo { color: #a8cd3a; background: rgba(168, 205, 58, .1); }
+.barra-inferior-item:active { background: rgba(255, 255, 255, .06); }
+.barra-inferior-num {
+  position: absolute; top: 2px; right: 18%;
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+  background: #ef4444; color: #fff; font-size: .6rem; display: flex; align-items: center; justify-content: center;
+}
+/* El contenido deja espacio para la barra */
+@media (max-width: 991.98px) {
+  .con-barra-inferior { padding-bottom: calc(72px + var(--safe-bottom)) !important; }
+}
+
+/* ── Ventanas (modales) en el celular ─────────────────────────────────────────
+   Caben en la pantalla: el contenido se desplaza y los botones de abajo (Guardar,
+   Cancelar) quedan siempre a la vista, sin tener que estirar la ventana. */
+@media (max-width: 767.98px) {
+  .modal .modal-dialog { margin: calc(.5rem + var(--safe-top)) .5rem calc(.5rem + var(--safe-bottom)); max-width: none; }
+  .modal .modal-content:has(> .modal-body) {
+    max-height: calc(100dvh - 1rem - var(--safe-top) - var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+  }
+  .modal .modal-content:has(> .modal-body) > .modal-body { overflow-y: auto; min-height: 0; flex: 1 1 auto; -webkit-overflow-scrolling: touch; }
+  .modal .modal-content:has(> .modal-body) > .modal-header,
+  .modal .modal-content:has(> .modal-body) > .modal-footer { flex-shrink: 0; }
+  .modal .modal-footer { flex-wrap: wrap; gap: .5rem; }
+  .modal .modal-footer > .btn { flex: 1 1 auto; }
+}
+
+/* Con una ventana abierta, el botón del menú y la barra inferior no quedan encima */
+body:has(.modal.show) .boton-menu-movil,
+body:has(.modal.d-block) .boton-menu-movil,
+body:has(.modal.show) .barra-inferior,
+body:has(.modal.d-block) .barra-inferior { display: none !important; }

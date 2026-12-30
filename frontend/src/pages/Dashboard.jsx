@@ -169,7 +169,7 @@ export default function Dashboard() {
           </h5>
           <div className="row g-3 mb-4">
             {/* Socios */}
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div
                 className="card border-0 shadow-sm h-100"
                 style={{ borderRadius: "15px", borderLeft: `4px solid ${COLORS.primary}` }}
@@ -202,7 +202,7 @@ export default function Dashboard() {
             </div>
 
             {/* Préstamos */}
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div
                 className="card border-0 shadow-sm h-100"
                 style={{ borderRadius: "15px", borderLeft: `4px solid ${COLORS.warning}` }}
@@ -235,7 +235,7 @@ export default function Dashboard() {
             </div>
 
             {/* Cartera */}
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div
                 className="card border-0 shadow-sm h-100"
                 style={{ borderRadius: "15px", borderLeft: `4px solid ${COLORS.success}` }}
@@ -267,7 +267,7 @@ export default function Dashboard() {
             </div>
 
             {/* Tasa de Morosidad */}
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div
                 className="card border-0 shadow-sm h-100"
                 style={{ borderRadius: "15px", borderLeft: `4px solid ${COLORS.danger}` }}
@@ -301,7 +301,7 @@ export default function Dashboard() {
 
           {/* KPIs Financieros */}
           <div className="row g-3 mb-4">
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div className="card border-0 shadow-sm" style={{ borderRadius: "15px" }}>
                 <div className="card-body text-center py-4">
                   <div
@@ -321,7 +321,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div className="card border-0 shadow-sm" style={{ borderRadius: "15px" }}>
                 <div className="card-body text-center py-4">
                   <div
@@ -341,7 +341,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div className="card border-0 shadow-sm" style={{ borderRadius: "15px" }}>
                 <div className="card-body text-center py-4">
                   <div
@@ -361,7 +361,7 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
-            <div className="col-12 col-sm-6 col-lg-3">
+            <div className="col-6 col-lg-3 kpi-col">
               <div className="card border-0 shadow-sm" style={{ borderRadius: "15px" }}>
                 <div className="card-body text-center py-4">
                   <div
@@ -402,14 +402,14 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-              <div className="col-6 col-md-4">
-                <div className="p-3 h-100" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
+              <div className="col-6 col-md-4 kpi-col">
+                <div className="p-2 p-sm-3 h-100" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
                   <div className="small text-muted fw-semibold">Préstamos con atraso</div>
                   <div className="fw-bold fs-4">{morosidad.totales.total_prestamos_mora}</div>
                 </div>
               </div>
-              <div className="col-6 col-md-4">
-                <div className="p-3 h-100" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
+              <div className="col-6 col-md-4 kpi-col">
+                <div className="p-2 p-sm-3 h-100" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
                   <div className="small text-muted fw-semibold">Saldo en atraso</div>
                   <div className="fw-bold fs-4">{formatCurrency(morosidad.totales.monto_total_mora)}</div>
                 </div>
@@ -419,7 +419,7 @@ export default function Dashboard() {
               <div className="text-muted small">No hay préstamos con atraso. 🎉</div>
             ) : (
               <div className="table-responsive">
-                <table className="table table-sm mb-0">
+                <table className="table tabla-movil table-sm mb-0">
                   <thead>
                     <tr className="small text-muted">
                       <th>Socio</th>
@@ -1135,7 +1135,7 @@ export default function Dashboard() {
                 </div>
                 <div className="card-body p-0">
                   <div className="table-responsive">
-                    <table className="table table-hover mb-0">
+                    <table className="table tabla-movil table-hover mb-0">
                       <thead style={{ background: "#f8f9fa" }}>
                         <tr>
                           <th className="py-3 ps-4" style={{ width: "60px" }}>
@@ -1200,7 +1200,7 @@ export default function Dashboard() {
                 </div>
                 <div className="card-body p-0">
                   <div className="table-responsive">
-                    <table className="table table-hover mb-0">
+                    <table className="table tabla-movil table-hover mb-0">
                       <thead style={{ background: "#f8f9fa" }}>
                         <tr>
                           <th className="py-3 ps-4" style={{ width: "60px" }}>
@@ -1285,7 +1285,7 @@ export default function Dashboard() {
                 </div>
                 <div className="card-body p-0">
                   <div className="table-responsive">
-                    <table className="table table-hover mb-0">
+                    <table className="table tabla-movil table-hover mb-0">
                       <thead style={{ background: "#f8f9fa" }}>
                         <tr>
                           <th className="py-3 ps-4" style={{ width: "60px" }}>#</th>

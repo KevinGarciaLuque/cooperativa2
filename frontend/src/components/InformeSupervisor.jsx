@@ -109,7 +109,7 @@ export default function InformeSupervisor({ token, onError }) {
             <div className="col-lg-5">
               <div className="bg-white rounded-4 shadow-sm p-3 h-100">
                 <div className="fw-bold mb-2" style={{ color: "#1a2035" }}>Cifras del informe</div>
-                <table className="table table-sm mb-0 small">
+                <table className="table tabla-movil table-sm mb-0 small">
                   <tbody>
                     {[
                       ["Cartera total", monto(c.cartera_total)],
@@ -140,7 +140,7 @@ export default function InformeSupervisor({ token, onError }) {
               <div className="bg-white rounded-4 shadow-sm p-3 mb-3">
                 <div className="fw-bold mb-2" style={{ color: "#1a2035" }}>Cartera por categoría y provisión</div>
                 <div className="table-responsive">
-                  <table className="table table-sm mb-0 small align-middle">
+                  <table className="table tabla-movil table-sm mb-0 small align-middle">
                     <thead>
                       <tr className="text-muted">
                         <th>Categoría</th>
@@ -170,7 +170,7 @@ export default function InformeSupervisor({ token, onError }) {
                   <div className="text-muted small">No hay préstamos vigentes.</div>
                 ) : (
                   <div className="table-responsive">
-                    <table className="table table-sm mb-0 small">
+                    <table className="table tabla-movil table-sm mb-0 small">
                       <tbody>
                         {d.mayores_deudores.map((m, i) => (
                           <tr key={`${m.dni}-${i}`}>

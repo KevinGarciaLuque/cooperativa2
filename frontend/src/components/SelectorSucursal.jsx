@@ -49,7 +49,7 @@ export default function SelectorSucursal({ token }) {
     <label className="d-flex align-items-center gap-2 mb-0" title="Sucursal que estás viendo">
       <FaStore className="d-none d-sm-inline" style={{ color: "#a8cd3a" }} />
       <select
-        className="form-select form-select-sm"
+        className="form-select form-select-sm selector-sucursal"
         style={{ ...estilo, backgroundColor: "#222d45" }}
         value={sucursalGuardada()}
         onChange={(e) => {
@@ -59,7 +59,8 @@ export default function SelectorSucursal({ token }) {
         }}
         aria-label="Sucursal"
       >
-        <option value="">Todas las sucursales</option>
+        {/* En el celular el texto corto cabe en la barra */}
+        <option value="">{window.innerWidth < 576 ? "Todas" : "Todas las sucursales"}</option>
         {info.data.map((s) => (
           <option key={s.id_sucursal} value={s.id_sucursal}>
             {s.nombre}

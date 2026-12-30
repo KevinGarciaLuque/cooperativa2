@@ -289,7 +289,7 @@ export default function Actividades() {
       {/* Cards de Estadísticas */}
       <div className="row g-3 mb-4">
         {/* Total Actividades */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -324,7 +324,7 @@ export default function Actividades() {
         </div>
 
         {/* Ingreso Total */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -359,7 +359,7 @@ export default function Actividades() {
         </div>
 
         {/* Este Mes */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -394,7 +394,7 @@ export default function Actividades() {
         </div>
 
         {/* Promedio por Actividad */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{

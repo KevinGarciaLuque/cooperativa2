@@ -267,7 +267,7 @@ export default function Liquidaciones() {
       {/* Cards de Estadísticas */}
       <div className="row g-3 mb-4">
         {/* Total Liquidaciones */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -304,7 +304,7 @@ export default function Liquidaciones() {
         </div>
 
         {/* Monto Total Distribuido */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -341,7 +341,7 @@ export default function Liquidaciones() {
         </div>
 
         {/* Última Liquidación */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{
@@ -382,7 +382,7 @@ export default function Liquidaciones() {
         </div>
 
         {/* Promedio por Liquidación */}
-        <div className="col-12 col-sm-6 col-lg-3">
+        <div className="col-6 col-lg-3 kpi-col">
           <div
             className="card border-0 shadow-sm h-100"
             style={{

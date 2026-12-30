@@ -99,7 +99,7 @@ function Productos({ productos, esSuper, headers, recargar, error, mostrarAlerta
         {esSuper && <button className="btn btn-sm fw-semibold" style={{ background: ACCENT, color: AZUL }} onClick={() => abrir(null)}><FaPlus className="me-1" />Nuevo producto</button>}
       </div>
       <div className="table-responsive">
-        <table className="table table-sm align-middle small">
+        <table className="table tabla-movil table-sm align-middle small">
           <thead className="text-muted"><tr><th>Producto</th><th>Clase</th><th className="text-end">Tasa anual</th><th>Reglas</th><th className="text-end">Cuentas</th><th className="text-end">Saldo</th><th></th></tr></thead>
           <tbody>
             {productos.map((p) => (
@@ -210,7 +210,7 @@ function Intereses({ esSuper, headers, error, mostrarAlerta }) {
           <div className="small text-muted">Ninguna cuenta gana intereses: configura la tasa anual en los productos de ahorro.</div>
         ) : (
           <div className="table-responsive">
-            <table className="table table-sm small align-middle">
+            <table className="table tabla-movil table-sm small align-middle">
               <thead className="text-muted"><tr><th>Socio</th><th>Cuenta</th><th className="text-end">Saldo promedio</th><th className="text-end">Tasa</th><th className="text-end">Interés</th><th className="text-end">Retención</th><th className="text-end">Neto</th><th></th></tr></thead>
               <tbody>
                 {previa.data.map((f) => (
@@ -229,7 +229,7 @@ function Intereses({ esSuper, headers, error, mostrarAlerta }) {
       {historial.length > 0 && (
         <Tarjeta>
           <h6 className="fw-bold">Meses acreditados</h6>
-          <table className="table table-sm small mb-0">
+          <table className="table tabla-movil table-sm small mb-0">
             <thead className="text-muted"><tr><th>Mes</th><th className="text-end">Cuentas</th><th className="text-end">Interés</th><th className="text-end">Retención</th><th className="text-end">Neto</th><th>Acreditado</th></tr></thead>
             <tbody>{historial.map((h) => <tr key={`${h.anio}-${h.mes}`}><td>{MESES[h.mes - 1]} {h.anio}</td><td className="text-end">{h.cuentas}</td><td className="text-end">{cifra(h.bruto)}</td><td className="text-end">{cifra(h.retencion)}</td><td className="text-end">{cifra(h.neto)}</td><td>{fecha(h.acreditado_en)}</td></tr>)}</tbody>
           </table>
@@ -341,7 +341,7 @@ function Plazos({ productos, headers, error, mostrarAlerta }) {
 
       {!lista ? <div className="spinner-border spinner-border-sm text-success" /> : lista.length === 0 ? <div className="small text-muted">Aún no hay depósitos a plazo.</div> : (
         <div className="table-responsive">
-          <table className="table table-sm small align-middle">
+          <table className="table tabla-movil table-sm small align-middle">
             <thead className="text-muted"><tr><th>#</th><th>Socio</th><th>Producto</th><th className="text-end">Monto</th><th className="text-end">Tasa</th><th>Vence</th><th className="text-end">Interés</th><th>Estado</th><th></th></tr></thead>
             <tbody>
               {lista.map((d) => (

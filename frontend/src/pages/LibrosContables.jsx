@@ -280,7 +280,7 @@ function Diario({ headers, error, exportar, mostrarAlerta }) {
               <div><strong>#{p.numero}</strong> · {fecha(p.fecha)} · {p.concepto}{p.anulada_en && <span className="badge bg-secondary ms-2">Anulada (#{p.anulada_en})</span>}</div>
               <div className="text-muted">{p.origen}{p.creada_por_nombre ? ` · ${p.creada_por_nombre}` : ""}{p.origen === "manual" && !p.anulada_en && <button className="btn btn-link btn-sm p-0 ms-2 text-danger" onClick={() => anular(p)}>Anular</button>}</div>
             </div>
-            <table className="table table-sm mb-0 small">
+            <table className="table tabla-movil table-sm mb-0 small">
               <tbody>
                 {p.lineas.map((l, i) => (
                   <tr key={i}>
@@ -323,7 +323,7 @@ function Mayor({ headers, error, catalogo }) {
         </div>
       </Rango>
       {datos && (
-        <table className="table table-sm small">
+        <table className="table tabla-movil table-sm small">
           <thead className="text-muted"><tr><th>Fecha</th><th>Partida</th><th>Concepto</th><th className="text-end">Debe</th><th className="text-end">Haber</th><th className="text-end">Saldo</th></tr></thead>
           <tbody>
             <tr className="fw-semibold"><td colSpan={5}>Saldo inicial</td><td className="text-end">{cifra(datos.saldo_inicial)}</td></tr>
@@ -354,7 +354,7 @@ function Balanza({ headers, error, exportar }) {
       </Rango>
       {b && (
         <div className="table-responsive">
-          <table className="table table-sm small">
+          <table className="table tabla-movil table-sm small">
             <thead className="text-muted"><tr><th>Código</th><th>Cuenta</th><th className="text-end">Saldo inicial</th><th className="text-end">Debe</th><th className="text-end">Haber</th><th className="text-end">Saldo final</th></tr></thead>
             <tbody>
               {b.filas.map((f) => <tr key={f.id_cuenta_contable}><td>{f.codigo}</td><td>{f.nombre}</td><td className="text-end">{cifra(f.saldo_inicial)}</td><td className="text-end">{cifra(f.debe)}</td><td className="text-end">{cifra(f.haber)}</td><td className="text-end fw-semibold">{cifra(f.saldo_final)}</td></tr>)}
@@ -397,7 +397,7 @@ function Estados({ headers, error, exportar }) {
           <div className="col-12 col-xl-6">
             <Tarjeta>
               <h6 className="fw-bold">Balance general al {e.hasta} {e.balance.cuadra ? <span className="badge bg-success ms-1">cuadra</span> : <span className="badge bg-danger ms-1">no cuadra</span>}</h6>
-              <table className="table table-sm small mb-0"><tbody>
+              <table className="table tabla-movil table-sm small mb-0"><tbody>
                 <Seccion titulo="Activo" filas={e.balance.activo} total={e.balance.total_activo} />
                 <Seccion titulo="Pasivo" filas={e.balance.pasivo} total={e.balance.total_pasivo} />
                 <Seccion titulo="Patrimonio" filas={e.balance.patrimonio} total={e.balance.total_patrimonio} extra={<tr><td className="ps-3">Excedente no distribuido</td><td className="text-end">{cifra(e.balance.excedente_no_distribuido)}</td></tr>} />
@@ -407,7 +407,7 @@ function Estados({ headers, error, exportar }) {
           <div className="col-12 col-xl-6">
             <Tarjeta>
               <h6 className="fw-bold">Estado de resultados del {e.desde} al {e.hasta}</h6>
-              <table className="table table-sm small mb-0"><tbody>
+              <table className="table tabla-movil table-sm small mb-0"><tbody>
                 <Seccion titulo="Ingresos" filas={e.resultados.ingresos} total={e.resultados.total_ingresos} />
                 <Seccion titulo="Gastos" filas={e.resultados.gastos} total={e.resultados.total_gastos} />
                 <tr className="fw-bold" style={{ fontSize: "1rem" }}><td>Excedente del período</td><td className="text-end" style={{ color: e.resultados.excedente >= 0 ? "#065f46" : "#b91c1c" }}>{dinero(e.resultados.excedente)}</td></tr>
@@ -514,7 +514,7 @@ function Catalogo({ headers, error, catalogo, setCatalogo, esSuper }) {
           <button className="btn btn-sm btn-dark"><FaPlus className="me-1" />Agregar cuenta</button>
         </form>
       )}
-      <table className="table table-sm small">
+      <table className="table tabla-movil table-sm small">
         <thead className="text-muted"><tr><th>Código</th><th>Nombre</th><th>Tipo</th><th></th></tr></thead>
         <tbody>
           {catalogo.map((c) => (
@@ -626,7 +626,7 @@ function Excedentes({ headers, error, esSuper, mostrarAlerta }) {
             </div>
           )}
           <div className="table-responsive" style={{ maxHeight: 420, overflowY: "auto" }}>
-            <table className="table table-sm small">
+            <table className="table tabla-movil table-sm small">
               <thead className="text-muted"><tr><th>N.º</th><th>Socio</th><th className="text-end">Aportaciones</th><th className="text-end">Intereses pagados</th><th className="text-end">Por aportaciones</th><th className="text-end">Por intereses</th><th className="text-end">Total</th></tr></thead>
               <tbody>{sim.socios.map((f) => <tr key={f.id_usuario}><td>{f.numero_socio || ""}</td><td>{f.socio}</td><td className="text-end">{cifra(f.base_aportaciones)}</td><td className="text-end">{cifra(f.base_intereses)}</td><td className="text-end">{cifra(f.por_aportaciones)}</td><td className="text-end">{cifra(f.por_intereses)}</td><td className="text-end fw-semibold">{cifra(f.total)}</td></tr>)}</tbody>
             </table>
@@ -637,7 +637,7 @@ function Excedentes({ headers, error, esSuper, mostrarAlerta }) {
       {historial.length > 0 && (
         <Tarjeta>
           <h6 className="fw-bold">Ejercicios distribuidos</h6>
-          <table className="table table-sm small mb-0">
+          <table className="table tabla-movil table-sm small mb-0">
             <thead className="text-muted"><tr><th>Año</th><th className="text-end">Excedente</th><th className="text-end">A los socios</th><th>Origen</th><th>Aplicado</th></tr></thead>
             <tbody>{historial.map((h) => <tr key={h.anio}><td>{h.anio}</td><td className="text-end">{cifra(h.excedente)}</td><td className="text-end">{cifra(h.repartido)}</td><td>{h.origen}</td><td>{fecha(h.aplicado_en)}{h.aplicado_por_nombre ? ` · ${h.aplicado_por_nombre}` : ""}</td></tr>)}</tbody>
           </table>

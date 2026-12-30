@@ -225,7 +225,7 @@ export default function Contabilidad() {
 
   const bloqueCartera = (resumen, totales) => (
     <div className="table-responsive">
-      <table className="table align-middle mb-0">
+      <table className="table tabla-movil align-middle mb-0">
         <thead>
           <tr className="small text-muted">
             <th>Categoría</th>
@@ -427,7 +427,7 @@ export default function Contabilidad() {
             <div className="p-3" style={tarjeta}>
               <h6 className="fw-bold">Detalle por préstamo</h6>
               <div className="table-responsive">
-                <table className="table table-sm mb-0">
+                <table className="table tabla-movil table-sm mb-0">
                   <thead>
                     <tr className="small text-muted">
                       <th>Socio</th>

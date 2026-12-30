@@ -171,7 +171,7 @@ export default function Cumplimiento() {
             <div className="text-center text-muted py-4">No hay alertas con estos filtros.</div>
           ) : (
             <div className="table-responsive">
-              <table className="table table-sm align-middle">
+              <table className="table tabla-movil table-sm align-middle">
                 <thead className="table-light">
                   <tr>
                     <th>Fecha</th>

@@ -102,7 +102,7 @@ export function CarteraAsesores({ headers }) {
         <div className="text-muted small">No hay préstamos vigentes.</div>
       ) : (
         <div className="table-responsive">
-          <table className="table align-middle mb-0">
+          <table className="table tabla-movil align-middle mb-0">
             <thead>
               <tr className="small text-muted">
                 <th>Asesor</th><th className="text-end">Préstamos</th><th className="text-end">Saldo</th><th className="text-end">Con atraso</th>

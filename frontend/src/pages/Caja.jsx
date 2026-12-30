@@ -353,7 +353,7 @@ export default function Caja() {
                   {data.por_metodo.length === 0 ? (
                     <div className="text-muted small">Sin movimientos en esta fecha.</div>
                   ) : (
-                    <table className="table table-sm mb-4">
+                    <table className="table tabla-movil table-sm mb-4">
                       <thead>
                         <tr className="small text-muted">
                           <th>Método</th>
@@ -436,7 +436,7 @@ export default function Caja() {
               <div className="p-4 mt-4" style={{ background: "#fff", borderRadius: "1rem", boxShadow: "0 2px 12px #0000000f" }}>
                 <h5 className="fw-bold mb-3" style={{ color: AZUL }}>Últimos cierres</h5>
                 <div className="table-responsive">
-                  <table className="table table-sm mb-0">
+                  <table className="table tabla-movil table-sm mb-0">
                     <thead>
                       <tr className="small text-muted">
                         <th>Fecha</th>

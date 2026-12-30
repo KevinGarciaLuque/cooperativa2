@@ -150,7 +150,7 @@ export function DataTable({
   return (
     <>
       <div className="table-responsive">
-        <table className="table table-hover align-middle mb-0 ui-table">
+        <table className="table table-hover align-middle mb-0 ui-table tabla-movil">
           <thead>
             <tr>
               {columnas.map((c) => (

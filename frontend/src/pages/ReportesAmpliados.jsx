@@ -163,7 +163,7 @@ export default function ReportesAmpliados() {
             <h6 className="fw-bold mb-0" style={{ color: AZUL }}>{resultado.titulo}</h6>
             <div className="small text-muted mb-3">{resultado.subtitulo} · {resultado.filas.length} fila(s)</div>
             <div className="table-responsive" style={{ maxHeight: 560 }}>
-              <table className="table table-sm table-hover align-middle">
+              <table className="table tabla-movil table-sm table-hover align-middle">
                 <thead className="table-light" style={{ position: "sticky", top: 0 }}>
                   <tr>{resultado.columnas.map(([k, t, f]) => <th key={k} className={f === "dinero" ? "text-end" : ""}>{t}</th>)}</tr>
                 </thead>

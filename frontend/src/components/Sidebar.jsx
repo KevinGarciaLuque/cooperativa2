@@ -211,6 +211,20 @@ export default function Sidebar({ collapsed, onCollapseChange }) {
 
   const w = collapsed && isDesktop ? SIDEBAR_COLLAPSED : SIDEBAR_WIDTH;
 
+  // Barra inferior en el celular (personal): las pantallas del día a día que el rol tiene,
+  // como en una app de teléfono; "Menú" abre el resto
+  const PREFERIDAS = [
+    ["/dashboard", "Inicio"],
+    ["/ventanilla", "Ventanilla"],
+    ["/cobranza", "Cobranza"],
+    ["/caja", "Caja"],
+    ["/pagos", "Pagos"],
+    ["/prestamos", "Préstamos"],
+  ];
+  const accesos = user?.rol === "Socio"
+    ? []
+    : PREFERIDAS.map(([to, corto]) => ({ ...menu.find((m) => m.to === to), corto })).filter((m) => m.to).slice(0, 4);
+
   // Secciones: el socio ve una sola lista; el personal, sus módulos agrupados
   const secciones =
     user?.rol === "Socio"
@@ -583,11 +597,28 @@ export default function Sidebar({ collapsed, onCollapseChange }) {
         />
       )}
 
+      {/* Barra inferior (celular) */}
+      {!isDesktop && accesos.length > 0 && (
+        <nav className="barra-inferior d-lg-none" aria-label="Accesos rápidos">
+          {accesos.map((m) => (
+            <NavLink key={m.to} to={m.to} className={({ isActive }) => "barra-inferior-item" + (isActive ? " activo" : "")}>
+              <span className="barra-inferior-icono">{m.icon}</span>
+              <span>{m.corto}</span>
+              {m.to === "/solicitudes" && solicitudesPendientes > 0 && <span className="barra-inferior-num">{solicitudesPendientes}</span>}
+            </NavLink>
+          ))}
+          <button type="button" className="barra-inferior-item" onClick={() => setOpen(true)}>
+            <span className="barra-inferior-icono"><FaBars /></span>
+            <span>Menú</span>
+          </button>
+        </nav>
+      )}
+
       {/* Botón hamburguesa móvil */}
       <button
-        className="d-lg-none position-fixed"
+        className="d-lg-none position-fixed boton-menu-movil"
         style={{
-          top: 16,
+          top: "calc(16px + var(--safe-top))",
           left: 14,
           zIndex: 3000,
           background: "transparent",

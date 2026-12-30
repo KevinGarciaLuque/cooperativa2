@@ -107,8 +107,8 @@ export default function CierreMensual({ token }) {
   }, [data, mes]);
 
   const tarjeta = (titulo, valor, color, extra) => (
-    <div className="col-6 col-lg-3">
-      <div className="h-100 p-3" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
+    <div className="col-6 col-lg-3 kpi-col">
+      <div className="h-100 p-2 p-sm-3" style={{ background: "#f6f8fb", borderRadius: "12px" }}>
         <div className="small text-muted fw-semibold">{titulo}</div>
         <div className="fw-bold fs-5" style={{ color }}>{valor}</div>
         {extra}

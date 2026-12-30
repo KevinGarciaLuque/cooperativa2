@@ -218,7 +218,6 @@ export async function generarReciboPdf(recibo) {
 
   if (recibo.tipo === "pago_prestamo") {
     filas.push(["Abono a capital", fmt(d.capital)]);
-    filas.push(["Intereses", fmt(d.interes)]);
     if (parseFloat(d.mora) > 0) filas.push(["Mora", fmt(d.mora)]);
     filas.push(["Saldo del préstamo", d.liquidado ? "Liquidado" : fmt(d.saldo_nuevo)]);
   } else if (recibo.tipo === "aportacion" && d.saldo_nuevo != null) {

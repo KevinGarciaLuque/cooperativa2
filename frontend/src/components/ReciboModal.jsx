@@ -445,10 +445,6 @@ export default function ReciboModal({ idRecibo, referenciaTipo, referenciaId, fi
                         <span className="text-muted">Abono a capital</span>
                         <span>{fmt(d.capital)}</span>
                       </div>
-                      <div className="d-flex justify-content-between py-1 border-bottom">
-                        <span className="text-muted">Intereses</span>
-                        <span>{fmt(d.interes)}</span>
-                      </div>
                       {parseFloat(d.mora) > 0 && (
                         <div className="d-flex justify-content-between py-1 border-bottom">
                           <span className="text-muted">Mora</span>

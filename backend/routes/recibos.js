@@ -3,7 +3,7 @@ const router = express.Router();
 const pool = require("../db");
 const multer = require("multer");
 const { notificarAdministradores, escaparHtml } = require("../utils/notificaciones");
-const { numeroRecibo, emitirFiniquito } = require("../utils/recibos");
+const { numeroRecibo, emitirFiniquito, sincronizarReciboPago } = require("../utils/recibos");
 const { firmaDataUrl, leerFirma } = require("../utils/firmas");
 
 const formatear = (r, cooperativa) => {
@@ -296,8 +296,14 @@ router.get("/:id/comprobante-firmado", async (req, res) => {
 // GET /api/recibos/:id
 router.get("/:id", async (req, res) => {
   try {
-    const [rows] = await pool.query(`${SELECT_RECIBO} WHERE r.id_recibo = ?`, [req.params.id]);
+    let [rows] = await pool.query(`${SELECT_RECIBO} WHERE r.id_recibo = ?`, [req.params.id]);
     if (!rows.length) return res.status(404).json({ message: "Recibo no encontrado" });
+    // El recibo de un pago siempre muestra el pago como está ahora (por si se editó)
+    if (rows[0].tipo === "pago_prestamo" && rows[0].referencia_tipo === "pago" && !rows[0].anulado) {
+      if (await sincronizarReciboPago(pool, rows[0].referencia_id)) {
+        [rows] = await pool.query(`${SELECT_RECIBO} WHERE r.id_recibo = ?`, [req.params.id]);
+      }
+    }
     res.json({ success: true, data: await reciboCompleto(rows[0]) });
   } catch (error) {
     console.error("ERROR AL OBTENER RECIBO:", error);

@@ -8,7 +8,7 @@ const { registrarCaja } = require("../utils/caja");
 const { habilitada } = require("../utils/funciones");
 const { cuotaDelPrestamo } = require("../utils/planPagos");
 const { cargoAutomatico } = require("../utils/configCredito");
-const { crearRecibo, emitirFiniquito } = require("../utils/recibos");
+const { crearRecibo, emitirFiniquito, sincronizarReciboPago } = require("../utils/recibos");
 const { dinero } = require("../utils/pais");
 const { registrarCambio, conSalvaguarda } = require("../utils/contabilidad");
 const {
@@ -837,6 +837,7 @@ router.put("/:id", async (req, res) => {
         `UPDATE pagos_prestamo SET metodo_pago = ? WHERE id_pago = ?`,
         [metodoNorm, req.params.id]
       );
+      await sincronizarReciboPago(connection, parseInt(req.params.id));
     } else {
       // Monto cambió → recalcular este pago y todos los posteriores
       const tasaMensual = parseFloat(pagoData.tasa_interes) / 100 / 12;
@@ -876,6 +877,8 @@ router.put("/:id", async (req, res) => {
            WHERE id_pago = ?`,
           [montoEste, capital, interes, nuevoSaldo, metodoEste, pg.id_pago]
         );
+        // Su recibo queda con el monto, capital y saldo nuevos
+        await sincronizarReciboPago(connection, pg.id_pago);
         saldo = nuevoSaldo;
       }
 

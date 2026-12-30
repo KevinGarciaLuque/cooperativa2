@@ -81,4 +81,52 @@ const emitirFiniquito = async (conn, idPrestamo, emitidoPor) => {
   });
 };
 
-module.exports = { crearRecibo, numeroRecibo, emitirFiniquito };
+// Deja el recibo de un pago igual a como quedó el pago (monto, forma de pago, capital, interés
+// y saldo) después de editarlo o de recalcularlo. Devuelve true si cambió algo.
+const sincronizarReciboPago = async (conn, idPago) => {
+  const [[p]] = await conn.query(
+    "SELECT monto_pagado, monto_capital, monto_interes, saldo_restante, metodo_pago FROM pagos_prestamo WHERE id_pago = ?",
+    [idPago]
+  );
+  if (!p) return false;
+  const [recibos] = await conn.query(
+    "SELECT id_recibo, monto, metodo, detalle FROM recibos WHERE tipo = 'pago_prestamo' AND referencia_tipo = 'pago' AND referencia_id = ? AND anulado = 0",
+    [idPago]
+  );
+  const n = (v) => Math.round(parseFloat(v || 0) * 100) / 100;
+  let cambio = false;
+  for (const r of recibos) {
+    let d = {};
+    try {
+      d = r.detalle ? JSON.parse(r.detalle) : {};
+    } catch {
+      d = {};
+    }
+    const capital = n(p.monto_capital);
+    const interes = n(p.monto_interes);
+    const nuevo = {
+      ...d,
+      capital,
+      interes,
+      mora: n(Math.max(0, n(p.monto_pagado) - capital - interes)),
+      saldo_nuevo: n(p.saldo_restante),
+      saldo_anterior: n(n(p.saldo_restante) + capital),
+      liquidado: n(p.saldo_restante) <= 0.01,
+    };
+    const igual =
+      Math.abs(n(r.monto) - n(p.monto_pagado)) < 0.005 &&
+      String(r.metodo || "").toLowerCase() === String(p.metodo_pago || "").toLowerCase() &&
+      ["capital", "interes", "saldo_nuevo"].every((k) => Math.abs(n(d[k]) - nuevo[k]) < 0.005);
+    if (igual) continue;
+    await conn.query("UPDATE recibos SET monto = ?, metodo = ?, detalle = ? WHERE id_recibo = ?", [
+      n(p.monto_pagado),
+      p.metodo_pago || r.metodo,
+      JSON.stringify(nuevo),
+      r.id_recibo,
+    ]);
+    cambio = true;
+  }
+  return cambio;
+};
+
+module.exports = { crearRecibo, numeroRecibo, emitirFiniquito, sincronizarReciboPago };

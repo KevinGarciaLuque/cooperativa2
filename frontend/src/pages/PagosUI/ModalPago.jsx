@@ -210,24 +210,26 @@ export default function ModalPago({
         zIndex: 5000,
         position: "fixed",
         top: 0, left: 0,
-        width: "100vw", height: "100vh",
-        overflowY: "auto",
+        width: "100vw", height: "100dvh",
+        overflow: "hidden",
       }}
     >
+      {/* La ventana cabe siempre en la pantalla: solo el contenido se desplaza y los botones
+          Guardar/Cancelar quedan a la vista (antes en el celular había que estirarla) */}
       <div
         className="modal-dialog modal-dialog-centered"
-        style={{ maxWidth: 760 }}
+        style={{ maxWidth: 760, height: "calc(100dvh - 1rem)", margin: "0.5rem auto", display: "flex", alignItems: "center" }}
         onClick={(e) => e.stopPropagation()}
       >
         <form
           className="modal-content border-0 shadow-lg"
           onSubmit={onSubmit}
-          style={{ borderRadius: "16px", overflow: "hidden" }}
+          style={{ borderRadius: "16px", overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "100%" }}
         >
           {/* ── Header ── */}
           <div
             className="d-flex align-items-center justify-content-between text-white px-4 py-3"
-            style={{ background: "linear-gradient(135deg,#3498db 0%,#2980b9 100%)" }}
+            style={{ background: "linear-gradient(135deg,#3498db 0%,#2980b9 100%)", flexShrink: 0 }}
           >
             <div className="d-flex align-items-center gap-2">
               <FaMoneyBillWave style={{ fontSize: 18 }} />
@@ -239,7 +241,7 @@ export default function ModalPago({
           </div>
 
           {/* ── Body: 2 columnas ── */}
-          <div className="modal-body p-0" style={{ background: "#f8fafc" }}>
+          <div className="modal-body p-0" style={{ background: "#f8fafc", flex: "1 1 auto", minHeight: 0, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
             {reporte && (
               <div className="m-3 mb-0 p-3 small" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 12 }}>
                 <div className="fw-bold mb-1" style={{ color: "#065f46" }}>Pago reportado por el socio</div>
@@ -848,7 +850,7 @@ export default function ModalPago({
           </div>
 
           {/* ── Footer ── */}
-          <div className="modal-footer border-0 bg-white px-3 py-2 gap-2">
+          <div className="modal-footer border-0 bg-white px-3 py-2 gap-2" style={{ flexShrink: 0, borderTop: "1px solid #e2e8f0", paddingBottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}>
             <button
               type="submit"
               className="btn btn-sm shadow-sm fw-semibold"
